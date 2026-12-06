@@ -53,7 +53,7 @@ exports.getAllSpecimens = async (req, res, next) => {
         const specimens = await Specimen.find()
             .populate({
                 path: 'requestId',
-                populate: { path: 'patient', select: 'firstName lastName patientCode' }
+                populate: { path: 'patient', select: 'firstName lastName patientId' }
             })
             .sort({ createdAt: -1 });
 

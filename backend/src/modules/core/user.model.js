@@ -10,7 +10,10 @@ const userSchema = new Schema({
     passwordHash: { type: String, required: true, select: false },
     passwordVersion: { type: Number, default: 0 },
     role: { type: String, required: true }, // lab_admin, requesting_clinician, etc.
-    status: { type: String, enum: ['Pending', 'Active', 'Inactive'], default: 'Active' }
+    status: { type: String, enum: ['Pending', 'Active', 'Inactive'], default: 'Active' },
+    // Optional per-user page restriction. Empty array = no page restriction
+    // (access is governed by role). Non-empty = only these pages are reachable.
+    allowedPages: { type: [String], default: [] }
 }, {
     timestamps: true,
     collection: 'users',

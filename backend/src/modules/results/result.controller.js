@@ -119,7 +119,9 @@ exports.verifyResult = async (req, res, next) => {
         if (!result) return res.status(404).json({ success: false, message: 'Result not found.' });
 
         const verifierId = String(req.user._id || req.user.id);
-        if (String(result.enteredBy) === verifierId) {
+        const isAdmin = req.user && req.user.role === 'lab_admin';
+        // Separation of duties applies to verifiers; lab admins may verify any result.
+        if (!isAdmin && String(result.enteredBy) === verifierId) {
             return res.status(403).json({
                 success: false,
                 message: 'You cannot verify a laboratory result that you entered.'

@@ -1,4 +1,11 @@
+const path = require('path');
+
 const User = require('../modules/core/user.model');
+const {
+    ASSIGNABLE_PAGES,
+    PAGE_ALIASES,
+    ALWAYS_ALLOWED_PAGES
+} = require('../shared/constants/user-access');
 
 // Middleware to ensure the user is authenticated
 async function requireAuth(req, res, next) {
@@ -50,7 +57,8 @@ async function requireAuth(req, res, next) {
             lastName: user.lastName,
             role: user.role,
             status: user.status,
-            passwordVersion: user.passwordVersion || 0
+            passwordVersion: user.passwordVersion || 0,
+            allowedPages: Array.isArray(user.allowedPages) ? user.allowedPages : []
         };
         next();
     } catch (error) {
@@ -72,6 +80,11 @@ function authorizeRoles(...allowedRoles) {
             });
         }
 
+        // Laboratory administrators can access all system features.
+        if (req.user.role === 'lab_admin') {
+            return next();
+        }
+
         if (!allowedRoles.includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
@@ -83,7 +96,62 @@ function authorizeRoles(...allowedRoles) {
     };
 }
 
+// Enforce per-user page restrictions for frontend pages.
+// A user with a non-empty allowedPages list can only open those pages.
+// Users with an empty list are governed solely by role (no page restriction).
+function enforcePageAccess(req, res, next) {
+    // Laboratory administrators can access every system feature.
+    if (req.user && req.user.role === 'lab_admin') {
+        return next();
+    }
+
+    const allowedPages = req.user && Array.isArray(req.user.allowedPages)
+        ? req.user.allowedPages
+        : [];
+
+    if (allowedPages.length === 0) {
+        return next();
+    }
+
+    const page = path.basename(req.path || '').toLowerCase();
+
+    // Only guard actual page documents; ignore assets and directory requests.
+    if (!page.endsWith('.html')) {
+        return next();
+    }
+
+    const normalizedAllowedPages = allowedPages
+        .filter((name) => typeof name === 'string')
+        .map((name) => name.trim().toLowerCase());
+
+    if (ALWAYS_ALLOWED_PAGES.includes(page)) {
+        return next();
+    }
+
+    if (normalizedAllowedPages.includes(page)) {
+        return next();
+    }
+
+    // Child pages inherit access from their parent page.
+    const parentPage = PAGE_ALIASES[page];
+    if (parentPage && normalizedAllowedPages.includes(parentPage)) {
+        return next();
+    }
+
+    // Send the user to the first page they are allowed to open.
+    const fallback = normalizedAllowedPages.find((name) => ASSIGNABLE_PAGES.includes(name));
+    if (fallback) {
+        return res.redirect(`/pages/${fallback}`);
+    }
+
+    return res.status(403).json({
+        success: false,
+        message: 'Forbidden. You do not have permission to access this page.'
+    });
+}
+
 module.exports = {
     requireAuth,
-    authorizeRoles
+    authorizeRoles,
+    enforcePageAccess
 };
