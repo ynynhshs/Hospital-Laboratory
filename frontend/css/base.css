@@ -158,9 +158,14 @@
     box-sizing: border-box;
 }
 
+/* The `hidden` attribute must always hide, even when CSS sets display. */
+[hidden] {
+    display: none !important;
+}
+
 /* 5. HTML and Body */
 html {
-    font-size: 16px;
+    font-size: 18.4px;
     scroll-behavior: smooth;
 }
 
@@ -204,9 +209,9 @@ h6 {
     letter-spacing: 0.15px;
 }
 
-h1 { font-size: 28px; }
-h2 { font-size: 23px; }
-h3 { font-size: 19px; }
+h1 { font-size: 32.2px; }
+h2 { font-size: 26.45px; }
+h3 { font-size: 21.85px; }
 
 /* 8. Links */
 a {
@@ -233,6 +238,13 @@ select,
 textarea {
     width: 100%;
     color: var(--color-text);
+}
+
+/* Checkboxes and radio buttons must keep their natural size. */
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    flex-shrink: 0;
 }
 
 button {
@@ -267,9 +279,9 @@ img {
 
 /* 13. Responsive Typography */
 @media (max-width: 768px) {
-    h1 { font-size: 24px; }
-    h2 { font-size: 21px; }
-    h3 { font-size: 18px; }
+    h1 { font-size: 27.6px; }
+    h2 { font-size: 24.15px; }
+    h3 { font-size: 20.7px; }
 }
 
 /* 14. Reduced Motion Support */
@@ -283,3 +295,64 @@ img {
         transition-duration: 0.01ms !important;
     }
 }
+/* ==========================================
+   15. DESIGN POLISH + GLOBAL TYPE REFINEMENTS
+   (appended last; non-destructive enhancements)
+   ========================================== */
+
+html { text-rendering: optimizeLegibility; }
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+h1, h2, h3, h4, h5, h6 { letter-spacing: 0.2px; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Smoother interactions everywhere */
+a, button, .btn, .nav-link, .card, input, select, textarea, .form-control {
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.25s ease,
+        transform 0.15s ease,
+        opacity 0.2s ease;
+}
+
+/* Cards / sections: slightly clearer elevation + rounded finish */
+.card, .content-section, .result-summary-card, .summary-card {
+    border-radius: var(--radius-medium, 24px);
+    border: 1px solid var(--color-border, rgba(51, 59, 77, 0.07));
+}
+
+/* Buttons: clearer hover/active feedback */
+.btn, button {
+    border-radius: var(--radius-pill, 999px);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+.btn:not(:disabled):active, button:not(:disabled):active { transform: translateY(1px); }
+.btn:disabled, button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Inputs: calmer resting state, clearer focus */
+input, select, textarea, .form-control {
+    border-radius: var(--radius-small, 16px);
+    border: 1px solid var(--color-border, rgba(51, 59, 77, 0.14));
+    background: var(--clay-bg-raised, #e7eaf2);
+}
+input:focus, select:focus, textarea:focus, .form-control:focus {
+    outline: none;
+    border-color: var(--color-primary, #6f76e0);
+    box-shadow: 0 0 0 3px var(--color-primary-light, rgba(111, 118, 224, 0.18));
+}
+
+/* Accessible focus for keyboard users */
+:focus-visible {
+    outline: 3px solid var(--color-primary, #6f76e0);
+    outline-offset: 3px;
+}
+
+/* Tables read better at larger type */
+table { border-collapse: separate; border-spacing: 0; }
+th { letter-spacing: 0.3px; }
+
+/* Modal refinement */
+.medilink-modal { border-radius: var(--radius-large, 32px); }

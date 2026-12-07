@@ -217,6 +217,15 @@
             currentUser = await window.MediLinkAuth.getCurrentUser();
             displayUserInformation(currentUser);
 
+            // User Management is restricted to laboratory administrators.
+            const userManagementNav = document.getElementById('userManagementNav');
+            const changePasswordNav = document.getElementById('changePasswordNav');
+            if (currentUser.role === 'lab_admin') {
+                // Administrators manage their password inside User Management.
+                if (userManagementNav) userManagementNav.hidden = false;
+                if (changePasswordNav) changePasswordNav.hidden = true;
+            }
+
             // Load the data after verifying the user
             await loadDashboardData();
 
@@ -226,7 +235,7 @@
                 window.location.replace('login.html');
                 return;
             }
-            alert('Unable to verify your account. Please check your connection and refresh the page.');
+            window.MediLinkModal.alert('Unable to verify your account. Please check your connection and refresh the page.');
         }
     }
 
@@ -259,7 +268,7 @@
     // 9. Logout Logic
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            const confirmLogout = window.confirm('Are you sure you want to log out of MediLink?');
+            const confirmLogout = await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?');
             if (!confirmLogout) return;
             logoutButton.disabled = true;
             logoutButton.textContent = 'Logging Out...';
@@ -268,7 +277,7 @@
                 window.location.replace('login.html');
             } catch (error) {
                 console.error('Logout failed:', error);
-                alert(error.message || 'Unable to log out. Please try again.');
+                window.MediLinkModal.alert(error.message || 'Unable to log out. Please try again.');
                 logoutButton.disabled = false;
                 logoutButton.textContent = 'Logout';
             }

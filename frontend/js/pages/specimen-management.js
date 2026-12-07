@@ -107,6 +107,7 @@
                 : 'Unknown Patient';
             
             const dateCollected = spc.collectedAt ? new Date(spc.collectedAt).toLocaleDateString() : 'N/A';
+            const requestId = spc.requestId ? (spc.requestId._id || spc.requestId) : '';
 
             row.innerHTML = `
                 <td>${spc.specimenCode}</td>
@@ -115,9 +116,21 @@
                 <td>${spc.specimenType}</td>
                 <td>${dateCollected}</td>
                 <td><span class="badge badge-${spc.status === 'collected' ? 'info' : 'success'}">${spc.status.toUpperCase()}</span></td>
-                <td><button class="btn btn-secondary btn-small">View</button></td>
+                <td><button type="button" class="btn btn-secondary btn-small view-request-btn" data-request-id="${requestId}">View</button></td>
             `;
             tableBody.appendChild(row);
+
+            const viewBtn = row.querySelector('.view-request-btn');
+            if (viewBtn) {
+                viewBtn.addEventListener('click', () => {
+                    const id = viewBtn.getAttribute('data-request-id');
+                    if (id) {
+                        window.location.href = `request-details.html?requestId=${encodeURIComponent(id)}`;
+                    } else {
+                        window.MediLinkModal.alert('No linked laboratory request to view.');
+                    }
+                });
+            }
         });
 
         recordCount.textContent = `Showing ${filtered.length} of ${allSpecimens.length} specimen records.`;
@@ -138,12 +151,13 @@
         modalRequestSelect.innerHTML = '<option value="">Loading requests...</option>';
         
         try {
-            // Fetch requests that are submitted or accepted
-            const response = await window.MediLinkAPI.request('/lab-requests?status=submitted&limit=100', { method: 'GET' });
-            const requests = response.data.requests || [];
+            // Fetch requests eligible for specimen collection (everything except cancelled).
+            const response = await window.MediLinkAPI.request('/lab-requests?limit=100', { method: 'GET' });
+            const allRequests = response.data.requests || [];
+            const requests = allRequests.filter(r => r.status !== 'cancelled');
 
             if (requests.length === 0) {
-                modalRequestSelect.innerHTML = '<option value="">No submitted requests found</option>';
+                modalRequestSelect.innerHTML = '<option value="">No requests ready for specimen collection</option>';
                 return;
             }
 
@@ -167,7 +181,7 @@
         const notes = modalSpecimenNotes.value;
 
         if (!requestId) {
-            alert('Please select a laboratory request.');
+            window.MediLinkModal.alert('Please select a laboratory request.');
             return;
         }
 
@@ -184,7 +198,7 @@
                 }
             });
             
-            alert('Specimen registered successfully!');
+            window.MediLinkModal.alert('Specimen registered successfully!');
             specimenModal.hidden = true;
             modalRequestSelect.value = '';
             modalSpecimenNotes.value = '';
@@ -193,7 +207,7 @@
             await loadSpecimens(); 
 
         } catch (error) {
-            alert('Failed to save specimen: ' + error.message);
+            window.MediLinkModal.alert('Failed to save specimen: ' + error.message);
         } finally {
             submitSpecimenBtn.disabled = false;
             submitSpecimenBtn.textContent = 'Save Specimen';
@@ -227,7 +241,7 @@
     
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Log out?')) {
+            if (await window.MediLinkModal.confirm('Log out?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }

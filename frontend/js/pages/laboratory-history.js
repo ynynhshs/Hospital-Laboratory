@@ -237,7 +237,7 @@
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => appLayout.classList.remove('sidebar-open'));
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Log out?')) {
+            if (await window.MediLinkModal.confirm('Log out?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }
@@ -245,9 +245,21 @@
     }
 
     // Initialize
+    // Display the authenticated user's real identity and role.
+    function displayUserInformation(user) {
+        const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'System User';
+        const nameEl = document.getElementById('userName');
+        const roleEl = document.getElementById('userRole');
+        const avatarEl = document.getElementById('userAvatar');
+        if (nameEl) nameEl.textContent = fullName;
+        if (roleEl) roleEl.textContent = (window.MediLinkRoles ? window.MediLinkRoles.formatRole(user.role) : user.role) || 'Laboratory Personnel';
+        if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
+    }
+
     async function init() {
         try {
-            await window.MediLinkAuth.getCurrentUser();
+            const user = await window.MediLinkAuth.getCurrentUser();
+            displayUserInformation(user);
             clearHistoryDetails();
             await loadHistory();
         } catch (error) {

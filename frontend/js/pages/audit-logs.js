@@ -454,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     if (logoutButton) {
         logoutButton.addEventListener("click", async () => {
-            const confirmed = window.confirm('Are you sure you want to log out of MediLink?');
+            const confirmed = await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?');
             if (!confirmed) return;
 
             logoutButton.disabled = true;
@@ -465,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 window.location.replace('login.html');
             } catch (error) {
                 console.error('Logout failed:', error);
-                window.alert(error.message || 'Unable to log out.');
+                window.MediLinkModal.alert(error.message || 'Unable to log out.');
                 logoutButton.disabled = false;
                 logoutButton.textContent = 'Logout';
             }

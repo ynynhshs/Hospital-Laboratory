@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/pages/result-entry.css">
 </head>
 <body>
+    <script src="../js/components/modal.js"></script>
     <div class="app-layout" id="appLayout">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
@@ -86,10 +87,10 @@
                 </div>
                 <div class="topbar-right">
                     <div class="topbar-user">
-                        <div class="user-avatar">U</div>
+                        <div class="user-avatar" id="userAvatar">U</div>
                         <div class="user-details">
-                            <p class="user-name">System User</p>
-                            <p class="user-role">Laboratory Technologist</p>
+                            <p class="user-name" id="userName">System User</p>
+                            <p class="user-role" id="userRole">Laboratory Administrator</p>
                         </div>
                     </div>
                     
@@ -112,14 +113,6 @@
                         <p class="page-description">Enter and prepare laboratory test results for verification.</p>
                     </div>
                     <button type="button" class="btn btn-outline" id="refreshResultWorklistButton">↻ Refresh Worklist</button>
-                </div>
-
-                <div class="alert alert-info result-entry-notice">
-                    <span>ⓘ</span>
-                    <div>
-                        <strong>Result Entry Setup</strong>
-                        <p>Result records and completed laboratory tests will be loaded from the database when the backend Results module is ready.</p>
-                    </div>
                 </div>
 
                 <section class="content-section">
@@ -341,6 +334,7 @@
     </div>
     <script src="../js/api/api.js"></script>
     <script src="../js/auth/auth.js"></script>
+    <script src="../js/utils/role-names.js"></script>
     <script src="../js/pages/result-entry.js"></script>
 </body>
 </html>

@@ -268,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const type = reportTypeFilter.value; // <-- GET REPORT TYPE
 
         if (startDate && endDate && startDate > endDate) {
-            alert('Start Date cannot be later than End Date.');
+            window.MediLinkModal.alert('Start Date cannot be later than End Date.');
             return;
         }
 
@@ -325,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Logout Logic
     if (logoutButton) {
         logoutButton.addEventListener("click", async () => {
-            const confirmed = window.confirm('Are you sure you want to log out of MediLink?');
+            const confirmed = await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?');
             if (!confirmed) return;
             logoutButton.disabled = true;
             logoutButton.textContent = 'Logging Out...';

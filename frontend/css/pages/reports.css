@@ -27,7 +27,7 @@
 
 .topbar-subtitle {
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     margin-top: 3px;
 }
 
@@ -56,19 +56,19 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 17px;
+    font-size: 19.55px;
 }
 
 .reports-notice strong {
     display: block;
     margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 14px;
+    font-size: 16.1px;
 }
 
 .reports-notice p {
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: 14.95px;
     line-height: 1.6;
 }
 
@@ -111,7 +111,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 22px;
+    font-size: 25.3px;
     font-weight: 600;
 }
 
@@ -127,20 +127,20 @@
 .report-summary-card p {
     margin-bottom: 9px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     line-height: 1.5;
 }
 
 .report-summary-card h3 {
     margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 26px;
+    font-size: 29.9px;
     font-weight: 800;
 }
 
 .report-summary-card span {
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
 }
 
 /* 4. Content Sections */
@@ -159,12 +159,12 @@
 .section-heading h3 {
     margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 17px;
+    font-size: 19.55px;
 }
 
 .section-heading p {
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     line-height: 1.5;
 }
 
@@ -194,7 +194,7 @@
 
 .report-filter-grid label {
     color: var(--color-text);
-    font-size: 12px;
+    font-size: 13.8px;
     font-weight: 700;
 }
 
@@ -210,7 +210,7 @@
     box-shadow: var(--shadow-clay-inset);
     color: var(--color-text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14.95px;
     outline: none;
 }
 
@@ -282,12 +282,12 @@
 .chart-card-header h4 {
     margin-bottom: 6px;
     color: var(--color-text);
-    font-size: 14px;
+    font-size: 16.1px;
 }
 
 .chart-card-header p {
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
 }
 
 .chart-type-label {
@@ -297,7 +297,7 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
 }
 
@@ -346,19 +346,19 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 23px;
+    font-size: 26.45px;
 }
 
 .chart-empty-state strong {
     margin-bottom: 7px;
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
 }
 
 .chart-empty-state p {
     max-width: 260px;
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     line-height: 1.6;
 }
 
@@ -394,7 +394,7 @@
     box-shadow: var(--shadow-clay-inset);
     color: var(--color-text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14.95px;
     outline: none;
 }
 
@@ -428,7 +428,7 @@
 #reportsTable td {
     padding: 14px 12px;
     border-bottom: 1px solid var(--color-border);
-    font-size: 12px;
+    font-size: 13.8px;
     vertical-align: middle;
 }
 
@@ -436,7 +436,7 @@
     background-color: var(--clay-bg-raised);
     background-image: var(--clay-glow);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     white-space: nowrap;
     border-radius: var(--radius-small);
@@ -475,7 +475,7 @@
     justify-content: flex-end;
     padding-top: 15px;
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
 }
 
 /* 8. Responsive Adjustments */
@@ -490,8 +490,8 @@
     .page-header-actions button { width: 100%; }
     .reports-summary-grid { gap: 12px; }
     .report-summary-card { padding: 16px; gap: 10px; }
-    .summary-card-icon { width: 40px; height: 40px; font-size: 18px; }
-    .report-summary-card h3 { font-size: 22px; }
+    .summary-card-icon { width: 40px; height: 40px; font-size: 20.7px; }
+    .report-summary-card h3 { font-size: 25.3px; }
     .report-filter-section, .generated-reports-section, .chart-card { padding: 16px; }
     .report-filter-grid { grid-template-columns: 1fr; }
     .report-filter-actions { flex-direction: column; align-items: stretch; }

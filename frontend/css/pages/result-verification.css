@@ -31,7 +31,7 @@
 .verification-section-title {
     margin-bottom: 16px;
     color: var(--color-text);
-    font-size: 18px;
+    font-size: 20.7px;
 }
 
 /* 3. Verification Summary Grid — Flat Clay */
@@ -73,7 +73,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 22px;
+    font-size: 25.3px;
 }
 
 /* Verification Status Colors */
@@ -84,7 +84,7 @@
 
 .verification-summary-card .summary-value {
     color: var(--color-text);
-    font-size: 26px;
+    font-size: 29.9px;
     font-weight: 800;
 }
 
@@ -112,7 +112,7 @@
 .verification-search label,
 .verification-filter label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -168,7 +168,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 7. Result Review Card */
@@ -193,7 +193,7 @@
 .verification-form-section-title {
     margin-bottom: 18px;
     color: var(--color-text);
-    font-size: 16px;
+    font-size: 18.4px;
     font-weight: 700;
 }
 
@@ -272,7 +272,7 @@
 .verification-form-footnote {
     margin-top: 15px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     text-align: right;
 }
 
@@ -286,7 +286,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -309,7 +309,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 
@@ -352,8 +352,8 @@
 @media (max-width: 480px) {
     .verification-summary-card { padding: 14px; }
     .verification-summary-icon { width: 42px; height: 42px; }
-    .verification-summary-card .summary-value { font-size: 23px; }
-    .verification-notice, .verification-range-notice { font-size: 12px; }
+    .verification-summary-card .summary-value { font-size: 26.45px; }
+    .verification-notice, .verification-range-notice { font-size: 13.8px; }
     .verification-form-section { padding: 18px; }
     .verification-action-group .btn { width: 100%; }
 }

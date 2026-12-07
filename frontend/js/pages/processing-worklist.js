@@ -205,7 +205,7 @@
                 await loadWorklist(); // Refresh table
 
             } catch (error) {
-                alert('Failed to update status: ' + error.message);
+                window.MediLinkModal.alert('Failed to update status: ' + error.message);
             } finally {
                 saveStatusBtn.disabled = false;
                 saveStatusBtn.textContent = 'Update Status';
@@ -231,7 +231,7 @@
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => appLayout.classList.remove('sidebar-open'));
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Log out?')) {
+            if (await window.MediLinkModal.confirm('Log out?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }

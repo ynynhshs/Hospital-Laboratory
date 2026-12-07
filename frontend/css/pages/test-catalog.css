@@ -67,7 +67,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 22px;
+    font-size: 25.3px;
 }
 
 .active-summary-icon   { color: var(--color-success); }
@@ -75,13 +75,13 @@
 
 .summary-label {
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 600;
 }
 .summary-value {
     margin-top: 3px;
     color: var(--color-text);
-    font-size: 27px;
+    font-size: 31.05px;
     font-weight: 800;
 }
 
@@ -110,7 +110,7 @@
 .catalog-search label,
 .catalog-filter label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -170,7 +170,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 6. Action Buttons Inside Table */
@@ -189,7 +189,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -216,7 +216,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 
@@ -259,7 +259,7 @@
 
 .catalog-form-grid .form-label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -284,7 +284,7 @@
     padding: 6px 14px;
     border: none;
     border-radius: var(--radius-pill);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 800;
     letter-spacing: 0.2px;
     text-transform: capitalize;
@@ -344,9 +344,9 @@
 }
 
 @media (max-width: 480px) {
-    .summary-value { font-size: 24px; }
+    .summary-value { font-size: 27.6px; }
     .catalog-summary-icon { width: 42px; height: 42px; }
-    .catalog-notice { font-size: 12px; }
+    .catalog-notice { font-size: 13.8px; }
 }
 
 /* 12. Reduced Motion Support */

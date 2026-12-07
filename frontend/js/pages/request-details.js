@@ -764,10 +764,10 @@
     async function submitCurrentRequest() {
         if (isSubmittingRequest) return;
         if (!canSubmitCurrentRequest()) {
-            window.alert('You do not have permission to submit this laboratory request.');
+            window.MediLinkModal.alert('You do not have permission to submit this laboratory request.');
             return;
         }
-        const confirmSubmission = window.confirm('Are you sure you want to submit this laboratory request? Once submitted, it can no longer be edited as a draft.');
+        const confirmSubmission = await window.MediLinkModal.confirm('Are you sure you want to submit this laboratory request? Once submitted, it can no longer be edited as a draft.');
         if (!confirmSubmission) return;
         isSubmittingRequest = true;
         if (submitRequestButton) {
@@ -873,7 +873,7 @@
         printButton.disabled = true;
         printButton.addEventListener('click', () => {
             if (!currentRequest) {
-                window.alert('Request information is not available for printing.');
+                window.MediLinkModal.alert('Request information is not available for printing.');
                 return;
             }
             window.print();
@@ -910,7 +910,7 @@
 
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            const confirmed = window.confirm('Are you sure you want to log out of MediLink?');
+            const confirmed = await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?');
             if (!confirmed) return;
             logoutButton.disabled = true;
             logoutButton.textContent = 'Logging Out...';
@@ -919,7 +919,7 @@
                 window.location.replace('login.html');
             } catch (error) {
                 console.error('Logout failed:', error);
-                window.alert(error.message || 'Unable to log out.');
+                window.MediLinkModal.alert(error.message || 'Unable to log out.');
                 logoutButton.disabled = false;
                 logoutButton.textContent = 'Logout';
             }

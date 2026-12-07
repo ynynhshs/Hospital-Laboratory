@@ -31,7 +31,7 @@
 .history-section-title {
     margin-bottom: 16px;
     color: var(--color-text);
-    font-size: 18px;
+    font-size: 20.7px;
     font-weight: 700;
     letter-spacing: 0.2px;
 }
@@ -77,7 +77,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 21px;
+    font-size: 24.15px;
 }
 
 .history-released { color: var(--color-success); }
@@ -86,7 +86,7 @@
 
 .history-summary-card .summary-value {
     color: var(--color-text);
-    font-size: 26px;
+    font-size: 29.9px;
     font-weight: 800;
 }
 
@@ -117,7 +117,7 @@
 .history-filter label,
 .history-date-field label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -194,7 +194,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 8. Historical Details Card */
@@ -219,7 +219,7 @@
 .history-details-title {
     margin-bottom: 18px;
     color: var(--color-text);
-    font-size: 16px;
+    font-size: 18.4px;
     font-weight: 700;
 }
 
@@ -279,7 +279,7 @@
 .history-details-footnote {
     margin-top: 14px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     text-align: right;
 }
 
@@ -289,7 +289,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 
@@ -370,8 +370,8 @@
 @media (max-width: 480px) {
     .history-summary-card { padding: 14px; }
     .history-summary-icon { width: 42px; height: 42px; }
-    .history-summary-card .summary-value { font-size: 23px; }
-    .history-notice { font-size: 12px; }
+    .history-summary-card .summary-value { font-size: 26.45px; }
+    .history-notice { font-size: 13.8px; }
     .history-details-section { padding: 18px; }
 }
 

@@ -160,7 +160,7 @@
     async function verifyAndRelease() {
         if (!selectedResultId) return;
 
-        const confirmVerify = window.confirm("Are you sure you want to verify and release this result?");
+        const confirmVerify = await window.MediLinkModal.confirm("Are you sure you want to verify and release this result?");
         if (!confirmVerify) return;
 
         verifyResultButton.disabled = true;
@@ -173,12 +173,12 @@
                 method: 'PATCH'
             });
 
-            alert('Result verified and released successfully!');
+            window.MediLinkModal.alert('Result verified and released successfully!');
             clearForm();
             await loadResults();
 
         } catch (error) {
-            alert('Failed to verify result: ' + error.message);
+            window.MediLinkModal.alert('Failed to verify result: ' + error.message);
             verifyResultButton.disabled = false;
             releaseResultButton.disabled = false;
             if (returnResultButton) returnResultButton.disabled = false;
@@ -196,11 +196,11 @@
 
             const remarks = verificationRemarks.value.trim();
             if (!remarks) {
-                alert('Please enter a reason in the Review Remarks box before returning the result.');
+                window.MediLinkModal.alert('Please enter a reason in the Review Remarks box before returning the result.');
                 return;
             }
 
-            const confirmReturn = window.confirm("Are you sure you want to return this result to the technologist for correction?");
+            const confirmReturn = await window.MediLinkModal.confirm("Are you sure you want to return this result to the technologist for correction?");
             if (!confirmReturn) return;
 
             returnResultButton.disabled = true;
@@ -214,11 +214,11 @@
                     body: { remarks }
                 });
 
-                alert('Result returned for correction successfully.');
+                window.MediLinkModal.alert('Result returned for correction successfully.');
                 clearForm();
                 await loadResults();
             } catch (error) {
-                alert('Failed to return result: ' + error.message);
+                window.MediLinkModal.alert('Failed to return result: ' + error.message);
                 returnResultButton.disabled = false;
                 verifyResultButton.disabled = false;
                 releaseResultButton.disabled = false;
@@ -258,7 +258,7 @@
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => appLayout.classList.remove('sidebar-open'));
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Log out?')) {
+            if (await window.MediLinkModal.confirm('Log out?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }
@@ -266,9 +266,21 @@
     }
 
     // Initialize
+    // Display the authenticated user's real identity and role.
+    function displayUserInformation(user) {
+        const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'System User';
+        const nameEl = document.getElementById('userName');
+        const roleEl = document.getElementById('userRole');
+        const avatarEl = document.getElementById('userAvatar');
+        if (nameEl) nameEl.textContent = fullName;
+        if (roleEl) roleEl.textContent = (window.MediLinkRoles ? window.MediLinkRoles.formatRole(user.role) : user.role) || 'Laboratory Personnel';
+        if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
+    }
+
     async function init() {
         try {
-            await window.MediLinkAuth.getCurrentUser();
+            const user = await window.MediLinkAuth.getCurrentUser();
+            displayUserInformation(user);
             clearForm();
             await loadResults();
         } catch (error) {

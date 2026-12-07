@@ -31,7 +31,7 @@
 .request-section-title {
     margin-bottom: 16px;
     color: var(--color-text);
-    font-size: 18px;
+    font-size: 20.7px;
     font-weight: 700;
     letter-spacing: 0.2px;
 }
@@ -77,7 +77,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 22px;
+    font-size: 25.3px;
 }
 
 .summary-pending   { color: var(--color-warning); }
@@ -109,7 +109,7 @@
 .request-search label,
 .request-filter label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -165,7 +165,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 7. Table Action Buttons */
@@ -184,7 +184,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -232,7 +232,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 
@@ -271,9 +271,9 @@
 
 @media (max-width: 480px) {
     .request-summary-icon { width: 42px; height: 42px; }
-    .request-notice { font-size: 12px; }
+    .request-notice { font-size: 13.8px; }
     .request-summary-card { padding: 14px; }
-    .summary-value { font-size: 24px; }
+    .summary-value { font-size: 27.6px; }
 }
 
 /* 12. Reduced Motion Support */
@@ -332,6 +332,6 @@
     flex-grow: 1;
     text-align: left;
     line-height: 1.4;
-    font-size: 14px;
+    font-size: 16.1px;
     word-break: break-word;
 }

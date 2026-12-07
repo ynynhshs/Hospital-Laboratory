@@ -289,10 +289,10 @@
                 `Status: ${test.status}`,
                 `Date Registered: ${test.createdAt ? new Date(test.createdAt).toLocaleString() : 'Not available'}`
             ];
-            window.alert(details.join('\n'));
+            window.MediLinkModal.alert(details.join('\n'));
         } catch (error) {
             console.error('Test details retrieval failed:', error);
-            window.alert(error.message);
+            window.MediLinkModal.alert(error.message);
             if (error.status === 401) window.location.replace('login.html');
         }
     }
@@ -440,11 +440,11 @@
     // 15. LOGOUT
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            const confirmed = window.confirm('Are you sure you want to log out of MediLink?');
-            if (!confirmed) return;
-            logoutButton.disabled = true; logoutButton.textContent = 'Logging Out...';
-            try { await window.MediLinkAuth.logout(); window.location.replace('login.html'); }
-            catch (error) { console.error('Logout failed:', error); window.alert(error.message || 'Unable to log out.'); logoutButton.disabled = false; logoutButton.textContent = 'Logout'; }
+const confirmed = await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?');
+if (!confirmed) return;
+logoutButton.disabled = true; logoutButton.textContent = 'Logging Out...';
+try { await window.MediLinkAuth.logout(); window.location.replace('login.html'); }
+catch (error) { console.error('Logout failed:', error); window.MediLinkModal.alert(error.message || 'Unable to log out.'); logoutButton.disabled = false; logoutButton.textContent = 'Logout'; }
         });
     }
 

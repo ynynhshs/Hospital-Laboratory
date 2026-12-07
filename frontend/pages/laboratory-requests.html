@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/pages/laboratory-requests.css">
 </head>
 <body>
+    <script src="../js/components/modal.js"></script>
     <div class="app-layout" id="appLayout">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
@@ -258,6 +259,12 @@
                     <strong style="font-weight: 600;">Selected Patient:</strong> 
                     <span id="selectedPatientName" style="font-weight: 700;"></span> 
                     <span id="selectedPatientCode" style="font-size: 0.9em; opacity: 0.8;"></span>
+                </div>
+
+                <!-- Requesting Clinician (staff creating on behalf of a clinician) -->
+                <div class="form-group" id="requestingClinicianGroup" style="margin-top: 15px;" hidden>
+                    <label>Requesting Clinician</label>
+                    <select id="modalRequestingClinician" class="form-control"></select>
                 </div>
 
                 <!-- Priority -->

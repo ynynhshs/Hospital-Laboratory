@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/pages/laboratory-history.css">
 </head>
 <body>
+    <script src="../js/components/modal.js"></script>
     <div class="app-layout" id="appLayout">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
@@ -86,10 +87,10 @@
                 </div>
                 <div class="topbar-right">
                     <div class="topbar-user">
-                        <div class="user-avatar">U</div>
+                        <div class="user-avatar" id="userAvatar">U</div>
                         <div class="user-details">
-                            <p class="user-name">System User</p>
-                            <p class="user-role">Laboratory Personnel</p>
+                            <p class="user-name" id="userName">System User</p>
+                            <p class="user-role" id="userRole">Laboratory Administrator</p>
                         </div>
                     </div>
                     <!-- Theme Toggle -->
@@ -337,6 +338,7 @@
     </div>
     <script src="../js/api/api.js"></script>
     <script src="../js/auth/auth.js"></script>
+    <script src="../js/utils/role-names.js"></script>
     <script src="../js/pages/laboratory-history.js"></script>
 </body>
 </html>

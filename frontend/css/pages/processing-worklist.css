@@ -31,7 +31,7 @@
 .processing-section-title {
     margin-bottom: 16px;
     color: var(--color-text);
-    font-size: 18px;
+    font-size: 20.7px;
 }
 
 /* 3. Processing Summary Grid — Flat Clay */
@@ -73,7 +73,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 22px;
+    font-size: 25.3px;
 }
 
 /* Processing Status Colors */
@@ -84,7 +84,7 @@
 
 .processing-summary-card .summary-value {
     color: var(--color-text);
-    font-size: 26px;
+    font-size: 29.9px;
     font-weight: 800;
 }
 
@@ -112,7 +112,7 @@
 .processing-search label,
 .processing-filter label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -168,7 +168,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 7. Processing Action Buttons */
@@ -187,7 +187,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -232,7 +232,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 
@@ -258,8 +258,8 @@
 @media (max-width: 480px) {
     .processing-summary-card { padding: 14px; }
     .processing-summary-icon { width: 42px; height: 42px; }
-    .processing-summary-card .summary-value { font-size: 23px; }
-    .processing-notice { font-size: 12px; }
+    .processing-summary-card .summary-value { font-size: 26.45px; }
+    .processing-notice { font-size: 13.8px; }
 }
 
 /* 11. Reduced Motion Support */

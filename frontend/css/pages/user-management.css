@@ -1,0 +1,263 @@
+/* ==========================================
+   MEDILINK LABORATORY
+   USER MANAGEMENT PAGE
+   ========================================== */
+
+/* Scope scrolling fix to this page in case globals change. */
+.app-layout .sidebar-nav {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+/* Card spacing */
+.user-card {
+    padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .user-card {
+        padding: 1.1rem;
+    }
+}
+
+/* Form grid */
+.user-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .user-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.field-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary, #647468);
+}
+
+/* Access mode fieldset */
+.access-fieldset {
+    margin: 1.5rem 0 0;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--color-border, rgba(51, 59, 77, 0.12));
+    border-radius: var(--radius-medium, 0.75rem);
+    background: var(--color-surface, transparent);
+}
+
+.access-fieldset legend {
+    padding: 0 0.5rem;
+    width: auto;
+    max-width: 100%;
+}
+
+.access-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .access-options {
+        grid-template-columns: 1fr;
+    }
+}
+
+.access-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-border, rgba(51, 59, 77, 0.12));
+    border-radius: var(--radius-medium, 0.75rem);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.access-option:hover {
+    border-color: var(--color-primary, #6f76e0);
+}
+
+.access-option:has(input:checked) {
+    border-color: var(--color-primary, #6f76e0);
+    background: var(--color-primary-light, rgba(111, 118, 224, 0.1));
+}
+
+.access-option input[type="radio"] {
+    width: auto;
+    margin-top: 0.25rem;
+    flex-shrink: 0;
+}
+
+.access-option-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.access-option-body small {
+    color: var(--color-text-secondary, #647468);
+    line-height: 1.4;
+}
+
+/* Page checklist */
+.pages-picker {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--color-border, rgba(51, 59, 77, 0.18));
+}
+
+.pages-picker-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.pages-checklist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 1rem;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .pages-checklist {
+        grid-template-columns: 1fr;
+    }
+}
+
+.page-check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--radius-medium, 0.5rem);
+    cursor: pointer;
+}
+
+.page-check:hover {
+    background: var(--color-primary-light, rgba(111, 118, 224, 0.08));
+}
+
+.page-check input[type="checkbox"] {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.page-check > span {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+/* Form actions */
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* Messages */
+.user-message {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-medium, 0.5rem);
+    border: 1px solid transparent;
+    font-size: 0.9rem;
+}
+
+.user-message.is-success,
+.user-message[data-kind="success"] {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: var(--color-success, #059669);
+}
+
+.user-message.is-error,
+.user-message[data-kind="error"] {
+    background: rgba(244, 63, 94, 0.1);
+    border-color: rgba(244, 63, 94, 0.35);
+    color: var(--color-danger, #e11d48);
+}
+
+/* Password strength */
+.password-strength {
+    margin-top: 0.75rem;
+}
+
+.strength-meter {
+    height: 6px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-border, rgba(55, 82, 114, 0.12));
+}
+
+.strength-meter-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-text-secondary, #b7c1d1);
+    transition: width 240ms ease, background-color 240ms ease;
+}
+
+.strength-meter[data-strength="1"] .strength-meter-fill { width: 25%; background: #9c9bc7; }
+.strength-meter[data-strength="2"] .strength-meter-fill { width: 50%; background: #819dc4; }
+.strength-meter[data-strength="3"] .strength-meter-fill { width: 75%; background: #55a6a8; }
+.strength-meter[data-strength="4"] .strength-meter-fill { width: 100%; background: #42a887; }
+
+.strength-text {
+    min-height: 17px;
+    margin-top: 0.4rem;
+    color: var(--color-text-secondary, #647468);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+/* Table helpers */
+.empty-table-message {
+    text-align: center;
+    color: var(--color-text-secondary, #647468);
+    padding: 1.5rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge.is-active { background: rgba(16, 185, 129, 0.12); color: var(--color-success, #059669); }
+.status-badge.is-inactive { background: rgba(244, 63, 94, 0.12); color: var(--color-danger, #e11d48); }
+.status-badge.is-pending { background: rgba(245, 158, 11, 0.12); color: var(--color-warning, #d97706); }
+
+.row-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.access-cell {
+    max-width: 240px;
+    font-size: 0.82rem;
+    color: var(--color-text-secondary, #647468);
+}
+
+/* Change password section */
+.change-password-form {
+    max-width: 640px;
+}

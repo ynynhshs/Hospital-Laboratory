@@ -37,7 +37,7 @@
             const response = await window.MediLinkAPI.request('/results/awaiting', { method: 'GET' });
             awaitingResults = response.data.awaiting || [];
             renderTable();
-            updateSummaryCounts();
+            await updateSummaryCounts();
         } catch (error) {
             console.error('Failed to load awaiting results:', error);
             worklistTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: red;">Error: ${error.message}</td></tr>`;
@@ -51,9 +51,9 @@
         const searchTerm = resultWorklistSearch.value.toLowerCase();
 
         const filtered = awaitingResults.filter(row => {
-            return row.requestNumber.toLowerCase().includes(searchTerm) || 
-                   row.patientName.toLowerCase().includes(searchTerm) || 
-                   row.testName.toLowerCase().includes(searchTerm);
+            return String(row.requestNumber || '').toLowerCase().includes(searchTerm) ||
+                   String(row.patientName || '').toLowerCase().includes(searchTerm) ||
+                   String(row.testName || '').toLowerCase().includes(searchTerm);
         });
 
         if (filtered.length === 0) {
@@ -104,11 +104,28 @@
     }
 
     // 4. Update Summary Counts
-    function updateSummaryCounts() {
+    async function updateSummaryCounts() {
         document.getElementById('awaitingResultCount').textContent = awaitingResults.length;
-        document.getElementById('draftResultCount').textContent = '0'; 
-        document.getElementById('pendingVerificationCount').textContent = '0';
-        document.getElementById('releasedResultCount').textContent = '0';
+
+        // Count recorded results by status from the Results module (laboratory_results).
+        let draft = 0;
+        let pendingVerification = 0;
+        let released = 0;
+        try {
+            const response = await window.MediLinkAPI.request('/results', { method: 'GET' });
+            const results = response.data.results || [];
+            results.forEach(r => {
+                if (r.status === 'draft') draft++;
+                else if (r.status === 'pending_verification') pendingVerification++;
+                else if (r.status === 'released' || r.status === 'verified') released++;
+            });
+        } catch (error) {
+            // Leave counts at zero if results cannot be loaded.
+        }
+
+        document.getElementById('draftResultCount').textContent = draft;
+        document.getElementById('pendingVerificationCount').textContent = pendingVerification;
+        document.getElementById('releasedResultCount').textContent = released;
     }
 
     // 5. Select Row & Populate Form
@@ -169,13 +186,13 @@
             e.preventDefault();
 
             if (!selectedTestData) {
-                alert('Please select a test from the worklist first.');
+                window.MediLinkModal.alert('Please select a test from the worklist first.');
                 return;
             }
 
             const resultVal = resultValue.value.trim();
             if (!resultVal) {
-                alert('Please enter the test result value.');
+                window.MediLinkModal.alert('Please enter the test result value.');
                 return;
             }
 
@@ -198,12 +215,12 @@
                     }
                 });
 
-                alert(selectedTestData.isReturned ? 'Corrected result resubmitted successfully!' : 'Result submitted successfully!');
+                window.MediLinkModal.alert(selectedTestData.isReturned ? 'Corrected result resubmitted successfully!' : 'Result submitted successfully!');
                 clearForm();
                 await loadAwaitingResults(); 
 
             } catch (error) {
-                alert('Failed to save result: ' + error.message);
+                window.MediLinkModal.alert('Failed to save result: ' + error.message);
             } finally {
                 submitResultButton.disabled = false;
                 submitResultButton.textContent = 'Submit for Verification';
@@ -244,7 +261,7 @@
     if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => appLayout.classList.remove('sidebar-open'));
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Log out?')) {
+            if (await window.MediLinkModal.confirm('Log out?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }
@@ -252,9 +269,21 @@
     }
 
     // Initialize
+    // Display the authenticated user's real identity and role.
+    function displayUserInformation(user) {
+        const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'System User';
+        const nameEl = document.getElementById('userName');
+        const roleEl = document.getElementById('userRole');
+        const avatarEl = document.getElementById('userAvatar');
+        if (nameEl) nameEl.textContent = fullName;
+        if (roleEl) roleEl.textContent = (window.MediLinkRoles ? window.MediLinkRoles.formatRole(user.role) : user.role) || 'Laboratory Personnel';
+        if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
+    }
+
     async function init() {
         try {
-            await window.MediLinkAuth.getCurrentUser();
+            const user = await window.MediLinkAuth.getCurrentUser();
+            displayUserInformation(user);
             clearForm();
             await loadAwaitingResults();
         } catch (error) {

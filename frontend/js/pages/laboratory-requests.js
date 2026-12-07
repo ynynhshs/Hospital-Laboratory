@@ -183,7 +183,7 @@
             patient.middleName,
             patient.lastName,
             patient.suffix
-        ].filter(Boolean).join(' ') || 'Unknown Patient';
+        ].filter(Boolean).join(' ') || patient.name || patient.patientName || 'Unknown Patient';
     }
 
     function formatRequestedBy(user) {
@@ -709,8 +709,45 @@
     const selectedPatientName = document.getElementById('selectedPatientName');
     const selectedPatientCode = document.getElementById('selectedPatientCode');
     const submitRequestBtn = document.getElementById('submitRequestBtn');
-    
+
     let selectedPatientId = null;
+
+    async function populateRequestingClinicians() {
+        const group = document.getElementById('requestingClinicianGroup');
+        const select = document.getElementById('modalRequestingClinician');
+        if (!group || !select) return;
+
+        const role = currentUser && currentUser.role;
+        // Only lab admins can list users (GET /users is admin-only).
+        const staffCreator = role === 'lab_admin';
+        group.hidden = !staffCreator;
+        if (!staffCreator) return;
+
+        select.innerHTML = '<option value="">Loading clinicians...</option>';
+        try {
+            const res = await window.MediLinkAPI.request('/users', { method: 'GET' });
+            const users = (res.data && res.data.users) || [];
+            const clinicians = users.filter(u =>
+                u.role === 'requesting_clinician' && u.status === 'Active'
+            );
+
+            if (clinicians.length === 0) {
+                select.innerHTML = '<option value="">No active requesting clinicians found</option>';
+                return;
+            }
+
+            select.innerHTML = '<option value="">Select a requesting clinician...</option>';
+            clinicians.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u._id || u.id;
+                const name = `${u.firstName || ''} ${u.lastName || ''}`.trim();
+                opt.textContent = name ? `${name} (${u.username || ''})`.replace(/\s*\(\)$/, '') : (u.username || u.email || opt.value);
+                select.appendChild(opt);
+            });
+        } catch (error) {
+            select.innerHTML = '<option value="">Unable to load clinicians</option>';
+        }
+    }
 
         if (createRequestButton && createRequestModal) {
         createRequestButton.addEventListener('click', async () => {
@@ -722,7 +759,10 @@
             selectedPatientDisplay.hidden = true;
             submitRequestBtn.disabled = true;
             selectedPatientId = null;
-            
+
+            // Populate requesting-clinician picker for staff creators.
+            populateRequestingClinicians();
+
             // NEW: Load the test catalog
             const testListContainer = document.getElementById('modalTestList');
             testListContainer.innerHTML = '<p style="color: #888; margin: 0;">Loading available tests...</p>';
@@ -835,7 +875,7 @@
             const selectedTests = Array.from(checkboxes).map(cb => cb.value);
 
             if (selectedTests.length === 0) {
-                window.alert('Please select at least one laboratory test.');
+                window.MediLinkModal.alert('Please select at least one laboratory test.');
                 return;
             }
 
@@ -845,13 +885,35 @@
             try {
                 // We are now passing the array of selected test IDs!
                                 
+                // Lab admins create requests on behalf of a requesting clinician;
+                // clinicians create under their own account.
+                const creatorRole = currentUser && currentUser.role;
+                const creatorId = currentUser._id || currentUser.id;
+                let requestingClinicianId;
+
+                if (creatorRole === 'requesting_clinician') {
+                    requestingClinicianId = creatorId;
+                } else if (creatorRole === 'lab_admin') {
+                    const clinicianSelect = document.getElementById('modalRequestingClinician');
+                    requestingClinicianId = clinicianSelect ? clinicianSelect.value : '';
+
+                    if (!requestingClinicianId) {
+                        window.MediLinkModal.alert('Please select a requesting clinician.');
+                        submitRequestBtn.textContent = 'Submit Request';
+                        submitRequestBtn.disabled = false;
+                        return;
+                    }
+                } else {
+                    requestingClinicianId = creatorId;
+                }
+
                 const payload = {
                     patientId: selectedPatientId,
                     priority: document.getElementById('modalPriority').value,
                     clinicalNotes: document.getElementById('modalNotes').value,
-                    testIds: selectedTests, 
-                    requestingClinicianId: currentUser._id || currentUser.id, 
-                    createdBy: currentUser._id || currentUser.id
+                    testIds: selectedTests,
+                    requestingClinicianId,
+                    createdBy: creatorId
                 };
 
                 await window.MediLinkAPI.request('/lab-requests', {
@@ -859,13 +921,13 @@
                     body: payload
                 });
 
-                window.alert('Laboratory request created successfully!');
+                window.MediLinkModal.alert('Laboratory request created successfully!');
                 closeRequestModal();
                 loadRequests(1); // Reload the table
                 refreshSummaryCards();
 
             } catch (error) {
-                window.alert('Failed to create request: ' + error.message);
+                window.MediLinkModal.alert('Failed to create request: ' + error.message);
                 submitRequestBtn.textContent = 'Submit Request';
                 submitRequestBtn.disabled = false;
             }
@@ -894,7 +956,7 @@
                 viewButton.dataset.requestId?.trim();
 
             if (!requestId) {
-                window.alert(
+                window.MediLinkModal.alert(
                     'The laboratory request identifier is missing.'
                 );
 
@@ -981,7 +1043,7 @@
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
 
-            const confirmed = window.confirm(
+            const confirmed = await window.MediLinkModal.confirm(
                 'Are you sure you want to log out of MediLink?'
             );
 
@@ -998,7 +1060,7 @@
             } catch (error) {
                 console.error('Logout failed:', error);
 
-                window.alert(
+                window.MediLinkModal.alert(
                     error.message || 'Unable to log out.'
                 );
 
@@ -1038,7 +1100,7 @@
                 return;
             }
 
-            window.alert(
+            window.MediLinkModal.alert(
                 error.message ||
                 'Unable to initialize the Laboratory Requests page.'
             );

@@ -58,7 +58,7 @@
 
 .patients-search label {
     color: var(--color-text);
-    font-size: 13px;
+    font-size: 14.95px;
     font-weight: 700;
 }
 
@@ -116,7 +116,7 @@
     gap: 8px;
     min-width: 0;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 .patient-progress-track {
@@ -137,7 +137,7 @@
     border-radius: 50%;
     background: var(--color-background);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
 }
 
@@ -171,7 +171,7 @@
     display: grid;
     place-items: center;
     color: #fff;
-    font-size: 13px;
+    font-size: 14.95px;
     content: "✓";
 }
 
@@ -238,7 +238,7 @@
     background-image: var(--clay-glow);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 11px;
+    font-size: 12.65px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -264,7 +264,7 @@
     gap: 12px;
     margin-top: 16px;
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
 }
 
 /* 7. Patient Pagination */
@@ -326,14 +326,14 @@
 
 .patient-detail-label {
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 13.8px;
     font-weight: 700;
 }
 
 .patient-detail-value {
     margin-top: 4px;
     color: var(--color-text);
-    font-size: 14px;
+    font-size: 16.1px;
     font-weight: 800;
 }
 
@@ -343,7 +343,7 @@
     padding: 16px 0;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
-    font-size: 11px;
+    font-size: 12.65px;
     text-align: center;
 }
 

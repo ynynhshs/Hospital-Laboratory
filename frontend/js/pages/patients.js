@@ -316,7 +316,7 @@
 
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Are you sure you want to log out of MediLink?')) {
+            if (await window.MediLinkModal.confirm('Are you sure you want to log out of MediLink?')) {
                 await window.MediLinkAuth.logout();
                 window.location.replace('login.html');
             }
