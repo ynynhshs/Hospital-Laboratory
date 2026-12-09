@@ -15,6 +15,9 @@ const specimenRoutes = require('./modules/specimens/specimen.routes');
 const resultRoutes = require('./modules/results/result.routes');
 const auditLogRoutes = require('./modules/audit-logs/audit-log.routes');
 const userRoutes = require('./modules/users/user.routes');
+const laboratoryTestPriceRoutes = require('./modules/lab-pricing/laboratory-test-price.routes');
+const laboratoryChargeRoutes = require('./modules/lab-charges/laboratory-charge.routes');
+const billingRoutes = require('./modules/billing/billing.routes');
 const app = express();
 
 // Trust Render's reverse proxy in production.
@@ -72,6 +75,15 @@ app.use('/api/v1/test-catalog', testCatalogRoutes);
 
 // Register laboratory request API routes.
 app.use('/api/v1/lab-requests', labRequestRoutes);
+
+// Register laboratory test pricing API routes.
+app.use('/api/v1/lab-prices', laboratoryTestPriceRoutes);
+
+// Register the Laboratory charge API consumed by Billing.
+app.use('/api/v1/lab-charges', laboratoryChargeRoutes);
+
+// Register Billing subsystem API routes.
+app.use('/api/v1/billing', billingRoutes);
 
 app.use('/api/v1/specimens', specimenRoutes);
 

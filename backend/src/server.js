@@ -16,6 +16,31 @@ const startServer = async () => {
         try {
         await connectDB();
 
+        // Ensure every laboratory test has a demonstration price.
+        // Insert-only: existing prices are never changed or removed.
+        // A pricing failure must not prevent the laboratory from serving.
+        try {
+            const {
+                ensureDemoPricesForAllTests
+            } = require('./modules/lab-pricing/laboratory-test-price.service');
+
+            const pricingSummary = await ensureDemoPricesForAllTests();
+
+            console.log('==========================================');
+            console.log(' Laboratory Demonstration Pricing');
+            console.log('==========================================');
+            console.log(`Tests: ${pricingSummary.totalTests}`);
+            console.log(`Prices Created: ${pricingSummary.created}`);
+            console.log(`Already Priced: ${pricingSummary.alreadyPriced}`);
+            console.log('Note: Demonstration rates only - not official hospital prices.');
+            console.log('==========================================');
+        } catch (pricingError) {
+            console.error(
+                'Laboratory pricing backfill failed (server will continue):',
+                pricingError.message
+            );
+        }
+
         // Import Express only after MongoDB connects.
         const app = require('./app');
 

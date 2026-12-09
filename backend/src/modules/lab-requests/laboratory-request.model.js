@@ -106,6 +106,36 @@ const testSnapshotSchema = new Schema(
         referenceRange: {
             type: String,
             trim: true
+        },
+
+        // Test-price snapshot captured from laboratory_test_prices when the
+        // request is created or its tests are updated. Billing reads these
+        // snapshots so later catalog price changes never alter historical
+        // request charges.
+        unitPriceCentavos: {
+            type: Number,
+            min: 0,
+            default: 0,
+            validate: {
+                validator: Number.isInteger,
+                message: 'Unit price must be an integer amount in centavos.'
+            }
+        },
+
+        currency: {
+            type: String,
+            enum: ['PHP'],
+            default: 'PHP'
+        },
+
+        priceIsDemonstration: {
+            type: Boolean,
+            default: true
+        },
+
+        priceCapturedAt: {
+            type: Date,
+            default: null
         }
     },
     {

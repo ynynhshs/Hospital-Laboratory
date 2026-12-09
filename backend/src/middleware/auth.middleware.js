@@ -96,6 +96,29 @@ function authorizeRoles(...allowedRoles) {
     };
 }
 
+// Middleware for Billing subsystem endpoints. Unlike authorizeRoles,
+// this does not grant implicit access to laboratory administrators:
+// billing access must be granted through a billing role.
+function authorizeBillingRoles(...allowedRoles) {
+    return (req, res, next) => {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized.'
+            });
+        }
+
+        if (!allowedRoles.includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden. You do not have Billing subsystem access.'
+            });
+        }
+
+        next();
+    };
+}
+
 // Enforce per-user page restrictions for frontend pages.
 // A user with a non-empty allowedPages list can only open those pages.
 // Users with an empty list are governed solely by role (no page restriction).
@@ -153,5 +176,6 @@ function enforcePageAccess(req, res, next) {
 module.exports = {
     requireAuth,
     authorizeRoles,
+    authorizeBillingRoles,
     enforcePageAccess
 };

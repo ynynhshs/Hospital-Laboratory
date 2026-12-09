@@ -5,6 +5,9 @@ const LaboratoryRequest = require('./laboratory-request.model');
 const Patient = require('../core/patient.model');
 const TestCatalog = require('../test-catalog/test-catalog.model');
 const User = require('../core/user.model');
+const {
+    getOrCreateActivePricesForTests
+} = require('../lab-pricing/laboratory-test-price.service');
 
 const AppError = require('../../shared/utils/app-error');
 
@@ -36,6 +39,16 @@ function isValidObjectId(value) {
         typeof value === 'string' &&
         /^[0-9a-fA-F]{24}$/.test(value)
     );
+}
+
+// Build the immutable price snapshot stored with each requested test.
+function buildPriceSnapshotFields(price) {
+    return {
+        unitPriceCentavos: price ? price.priceCentavos : 0,
+        currency: 'PHP',
+        priceIsDemonstration: price ? price.isDemonstration : true,
+        priceCapturedAt: new Date()
+    };
 }
 
 // ==========================================
@@ -354,6 +367,7 @@ async function updateDraftRequest(requestId, updateData, authenticatedUser) {
             }
 
             const testMap = new Map(selectedTests.map((test) => [test._id.toString(), test]));
+            const priceMap = await getOrCreateActivePricesForTests(normalizedTestIds);
 
             updatedTests = normalizedTestIds.map((testId) => {
                 const test = testMap.get(testId);
@@ -367,7 +381,8 @@ async function updateDraftRequest(requestId, updateData, authenticatedUser) {
                         testingMethod: test.testingMethod,
                         turnaroundTime: test.turnaroundTime,
                         unit: test.unit,
-                        referenceRange: test.referenceRange
+                        referenceRange: test.referenceRange,
+                        ...buildPriceSnapshotFields(priceMap.get(testId))
                     },
                     status: 'pending'
                 };
@@ -465,6 +480,7 @@ async function createDraftRequest(requestData, authenticatedUser) {
         }
 
         const testMap = new Map(selectedTests.map((test) => [test._id.toString(), test]));
+        const priceMap = await getOrCreateActivePricesForTests(normalizedTestIds);
 
         requestedTests = normalizedTestIds.map((testId) => {
             const test = testMap.get(testId);
@@ -478,7 +494,8 @@ async function createDraftRequest(requestData, authenticatedUser) {
                     testingMethod: test.testingMethod,
                     turnaroundTime: test.turnaroundTime,
                     unit: test.unit,
-                    referenceRange: test.referenceRange
+                    referenceRange: test.referenceRange,
+                    ...buildPriceSnapshotFields(priceMap.get(testId))
                 },
                 status: 'pending'
             };

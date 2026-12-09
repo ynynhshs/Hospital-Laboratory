@@ -5,6 +5,10 @@ const { requireAuth, authorizeRoles } = require('../../middleware/auth.middlewar
 
 router.get('/', requireAuth, testCatalogController.searchTestsController);
 router.post('/', requireAuth, authorizeRoles('lab_admin'), testCatalogController.createTestController);
+
+// Form options must be declared before /:testId so it is not treated as an ID.
+router.get('/options', requireAuth, testCatalogController.getTestOptionsController);
+
 router.get('/:testId', requireAuth, testCatalogController.getTestByIdController);
 
 // ADDED: Update route

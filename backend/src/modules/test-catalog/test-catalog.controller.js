@@ -1,10 +1,34 @@
 const { createTest, searchTests, getTestById, updateTest } = require('./test-catalog.service');
 const { logActivity } = require('../audit-logs/audit-log.service');
+const {
+    LABORATORY_TEST_CATEGORY_RULES
+} = require('../../shared/constants/laboratory-test-categories');
+
+// 0. Form options: categories with their allowed specimen types.
+exports.getTestOptionsController = async (req, res, next) => {
+    try {
+        const categories = Object.entries(
+            LABORATORY_TEST_CATEGORY_RULES
+        ).map(([category, rules]) => ({
+            category,
+            specimenTypes: rules.specimenTypes,
+            nameKeywords: rules.nameKeywords
+        }));
+
+        res.status(200).json({
+            success: true,
+            message: 'Laboratory test form options retrieved successfully.',
+            data: { categories }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
 
 // 1. Create Test Controller
 exports.createTestController = async (req, res, next) => {
     try {
-        const test = await createTest(req.body);
+        const test = await createTest(req.body, req.user);
         res.status(201).json({
             success: true,
             message: 'Laboratory test registered successfully.',
@@ -47,7 +71,7 @@ exports.getTestByIdController = async (req, res, next) => {
 // 4. Update Test Controller
 exports.updateTestController = async (req, res, next) => {
     try {
-        const test = await updateTest(req.params.testId, req.body);
+        const test = await updateTest(req.params.testId, req.body, req.user);
         res.status(200).json({
             success: true,
             message: 'Laboratory test updated successfully.',

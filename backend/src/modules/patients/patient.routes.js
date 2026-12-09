@@ -24,7 +24,9 @@ router.get(
         'lab_receptionist',
         'lab_technologist',
         'result_verifier',
-        'requesting_clinician'
+        'requesting_clinician',
+        'billing_staff',
+        'billing_admin'
     ),
     searchPatientsController
 );
@@ -41,7 +43,9 @@ router.get(
         'lab_receptionist',
         'lab_technologist',
         'result_verifier',
-        'requesting_clinician'
+        'requesting_clinician',
+        'billing_staff',
+        'billing_admin'
     ),
     getPatientByCodeController
 );
@@ -58,7 +62,9 @@ router.get(
         'lab_receptionist',
         'lab_technologist',
         'result_verifier',
-        'requesting_clinician'
+        'requesting_clinician',
+        'billing_staff',
+        'billing_admin'
     ),
     getPatientByIdController
 );
