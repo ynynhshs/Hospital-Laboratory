@@ -1,4 +1,4 @@
-// Create the four development laboratory accounts in the SHARED users collection.
+// Create the development MediLink accounts in the SHARED users collection.
 // INSERT-ONLY: this script never updates or deletes any existing document.
 require('dotenv').config();
 
@@ -32,6 +32,12 @@ const ACCOUNT_SPECS = [
         username: 'labclinician_dev',
         role: 'requesting_clinician',
         employeeId: 'LAB-CLIN-0001'
+    },
+    {
+        // The username is taken from LAB_VERIFIER_USERNAME.
+        envPrefix: 'LAB_VERIFIER',
+        role: 'result_verifier',
+        employeeId: 'LAB-VERIFY-0001'
     }
 ];
 
@@ -50,34 +56,33 @@ function readAccountValues(spec) {
         }
     }
 
-    // The exact requested usernames are the source of truth, not the .env values.
-    values.username = spec.username;
+    // Most development accounts use their documented usernames. The Result
+    // Verifier uses the username configured in the environment.
+    if (spec.username) {
+        values.username = spec.username;
+    }
 
     return values;
 }
 
-async function main() {
-    if (process.env.NODE_ENV !== 'development') {
-        throw new Error('This script can only run in development mode.');
-    }
-
-    await connectDB();
-
-    console.log('==========================================');
-    console.log(' SHARED USER ACCOUNT CREATION (INSERT ONLY)');
-    console.log('==========================================');
-
+// Create any missing development accounts. Assumes an open database
+// connection so it can also be exercised by automated tests.
+async function createDevelopmentAccounts({ accountSpecs = ACCOUNT_SPECS, log = console.log } = {}) {
     const created = [];
+    const skipped = [];
 
-    for (const spec of ACCOUNT_SPECS) {
+    for (const spec of accountSpecs) {
         const values = readAccountValues(spec);
         const username = values.username.toLowerCase();
         const email = values.email.trim().toLowerCase();
 
-        // Step 2: verify the exact username does not already exist.
+        // Verify the exact username does not already exist. Existing accounts
+        // are left completely unchanged.
         const usernameMatch = await User.findOne({ username }).lean();
+
         if (usernameMatch) {
-            console.log(`${username}: SKIPPED (username already exists, left unchanged)`);
+            skipped.push(username);
+            log(`${username}: SKIPPED (username already exists, left unchanged)`);
             continue;
         }
 
@@ -108,11 +113,27 @@ async function main() {
 
         created.push(user);
 
-        console.log(
+        log(
             `${user.username}: CREATED | employeeId=${user.employeeId} | role=${user.role} | status=${user.status} | createdAt=${user.createdAt.toISOString()}`
         );
         // The password hash and password are never printed.
     }
+
+    return { created, skipped };
+}
+
+async function main() {
+    if (process.env.NODE_ENV !== 'development') {
+        throw new Error('This script can only run in development mode.');
+    }
+
+    await connectDB();
+
+    console.log('==========================================');
+    console.log(' SHARED USER ACCOUNT CREATION (INSERT ONLY)');
+    console.log('==========================================');
+
+    const { created } = await createDevelopmentAccounts();
 
     if (created.length > 0) {
         await logActivity(
@@ -131,10 +152,18 @@ async function main() {
     await mongoose.disconnect();
 }
 
-main().catch(async (error) => {
-    console.error('Account creation failed:', error.message);
-    if (mongoose.connection.readyState !== 0) {
-        await mongoose.disconnect();
-    }
-    process.exitCode = 1;
-});
+if (require.main === module) {
+    main().catch(async (error) => {
+        console.error('Account creation failed:', error.message);
+        if (mongoose.connection.readyState !== 0) {
+            await mongoose.disconnect();
+        }
+        process.exitCode = 1;
+    });
+}
+
+module.exports = {
+    ACCOUNT_SPECS,
+    readAccountValues,
+    createDevelopmentAccounts
+};

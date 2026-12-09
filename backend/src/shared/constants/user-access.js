@@ -45,6 +45,20 @@ const PAGE_ALIASES = {
     'request-details.html': 'laboratory-requests.html'
 };
 
+// Default page allowlist for roles with a fixed, limited workspace.
+// It is only applied when the user has no explicit allowedPages list.
+// Roles not listed here keep their existing unrestricted behavior.
+const ROLE_DEFAULT_PAGES = {
+    result_verifier: [
+        'dashboard.html',
+        'result-verification.html',
+        'laboratory-history.html',
+        'laboratory-requests.html',
+        'patients.html',
+        'change-password.html'
+    ]
+};
+
 // Pages every authenticated user can always open (e.g. manage own account).
 const ALWAYS_ALLOWED_PAGES = ['change-password.html'];
 
@@ -55,5 +69,6 @@ module.exports = {
     CHANGEABLE_STATUSES,
     ASSIGNABLE_PAGES,
     PAGE_ALIASES,
+    ROLE_DEFAULT_PAGES,
     ALWAYS_ALLOWED_PAGES
 };

@@ -4,6 +4,7 @@ const User = require('../modules/core/user.model');
 const {
     ASSIGNABLE_PAGES,
     PAGE_ALIASES,
+    ROLE_DEFAULT_PAGES,
     ALWAYS_ALLOWED_PAGES
 } = require('../shared/constants/user-access');
 
@@ -128,9 +129,18 @@ function enforcePageAccess(req, res, next) {
         return next();
     }
 
-    const allowedPages = req.user && Array.isArray(req.user.allowedPages)
+    const explicitAllowedPages = req.user && Array.isArray(req.user.allowedPages)
         ? req.user.allowedPages
         : [];
+
+    // A role with a fixed workspace (for example the Result Verifier) is
+    // restricted even when no explicit per-user page list is configured.
+    const roleDefaultPages =
+        ROLE_DEFAULT_PAGES[req.user && req.user.role] || [];
+
+    const allowedPages = explicitAllowedPages.length > 0
+        ? explicitAllowedPages
+        : roleDefaultPages;
 
     if (allowedPages.length === 0) {
         return next();

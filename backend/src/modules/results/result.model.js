@@ -54,6 +54,41 @@ const resultSchema = new Schema(
         verifiedAt: {
             type: Date
         },
+        // Approved values preserved at the moment of verification. Later
+        // catalog or result edits never change this snapshot.
+        verifiedResultValue: {
+            type: String,
+            trim: true
+        },
+        verifiedUnit: {
+            type: String,
+            trim: true
+        },
+        verifiedReferenceRange: {
+            type: String,
+            trim: true
+        },
+        releasedBy: {
+            type: Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        releasedAt: {
+            type: Date
+        },
+        // Auditable amendment chain. The original released result is kept.
+        amendsResultId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Result'
+        },
+        amendedByResultId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Result'
+        },
+        amendmentReason: {
+            type: String,
+            trim: true,
+            maxlength: 1000
+        },
         // ADDED: To store the reason for returning
         verificationRemarks: {
             type: String,
@@ -61,8 +96,8 @@ const resultSchema = new Schema(
         },
         status: {
             type: String,
-            // ADDED: 'returned_for_correction' to the list
-            enum: ['draft', 'pending_verification', 'verified', 'released', 'returned_for_correction'],
+            // ADDED: 'amended' for corrections after release
+            enum: ['draft', 'pending_verification', 'verified', 'released', 'returned_for_correction', 'amended'],
             default: 'pending_verification'
         }
     },

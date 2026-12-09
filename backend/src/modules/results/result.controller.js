@@ -46,13 +46,55 @@ exports.createResult = async (req, res, next) => {
 // 2. Get all results (for verification)
 exports.getAllResults = async (req, res, next) => {
     try {
-        const results = await Result.find()
+        const filter = {};
+
+        // Requesting clinicians may only see released reports for their own
+        // laboratory requests.
+        if (req.user && req.user.role === 'requesting_clinician') {
+            const requestIds = await LaboratoryRequest
+                .find({ requestedBy: req.user._id || req.user.id })
+                .distinct('_id');
+
+            filter.requestId = { $in: requestIds };
+            filter.status = 'released';
+        }
+
+        const results = await Result.find(filter)
             .populate('requestId', 'requestNumber')
             .populate('patientId', 'firstName lastName patientId')
             .populate('enteredBy', 'firstName lastName fullName username')
             .populate('verifiedBy', 'firstName lastName fullName username')
+            .populate('releasedBy', 'firstName lastName fullName username')
             .populate('specimenId', 'specimenCode')
             .sort({ createdAt: -1 });
+
+        res.status(200).json({ success: true, data: { results } });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// 2b. Get released laboratory reports
+exports.getReleasedResults = async (req, res, next) => {
+    try {
+        const filter = { status: 'released' };
+
+        if (req.user && req.user.role === 'requesting_clinician') {
+            const requestIds = await LaboratoryRequest
+                .find({ requestedBy: req.user._id || req.user.id })
+                .distinct('_id');
+
+            filter.requestId = { $in: requestIds };
+        }
+
+        const results = await Result.find(filter)
+            .populate('requestId', 'requestNumber')
+            .populate('patientId', 'firstName lastName patientId')
+            .populate('enteredBy', 'firstName lastName fullName username')
+            .populate('verifiedBy', 'firstName lastName fullName username')
+            .populate('releasedBy', 'firstName lastName fullName username')
+            .populate('specimenId', 'specimenCode')
+            .sort({ releasedAt: -1 });
 
         res.status(200).json({ success: true, data: { results } });
     } catch (error) {
@@ -111,7 +153,8 @@ exports.getAwaitingResults = async (req, res, next) => {
     }
 };
 
-// 4. Verify and Release a Result
+// 4. Verify a Result
+// Verification and release are separate actions and statuses.
 exports.verifyResult = async (req, res, next) => {
     try {
         const { resultId } = req.params;
@@ -131,18 +174,124 @@ exports.verifyResult = async (req, res, next) => {
         if (result.status !== 'pending_verification') {
             return res.status(409).json({
                 success: false,
-                message: 'Only results awaiting verification can be released.'
+                message: 'Only results awaiting verification can be verified.'
             });
         }
 
-        result.status = 'released'; 
-        result.verifiedBy = req.user._id || req.user.id; 
+        // Preserve the approved values used during verification.
+        result.verifiedResultValue = result.resultValue;
+        result.verifiedUnit = result.unit || '';
+        result.verifiedReferenceRange = result.referenceRange || '';
+
+        result.status = 'verified';
+        result.verifiedBy = req.user._id || req.user.id;
         result.verifiedAt = new Date();
         await result.save();
 
-        await logActivity(req.user.username, req.user.role, 'VERIFY_RESULT', 'Laboratory Results', `Verified and released result for ${result.testName}`, req.ip);
-        
-        res.status(200).json({ success: true, message: 'Result verified and released.', data: { result } });
+        await logActivity(req.user.username, req.user.role, 'VERIFY_RESULT', 'Laboratory Results', `Verified result for ${result.testName}`, req.ip);
+
+        res.status(200).json({
+            success: true,
+            message: 'Result verified successfully. It is ready for release.',
+            data: { result }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// 5. Release a Verified Result
+exports.releaseResult = async (req, res, next) => {
+    try {
+        const { resultId } = req.params;
+        const result = await Result.findById(resultId);
+        if (!result) return res.status(404).json({ success: false, message: 'Result not found.' });
+
+        if (result.status !== 'verified' || !result.verifiedBy || !result.verifiedAt) {
+            return res.status(409).json({
+                success: false,
+                message: 'Only a successfully verified result can be released.'
+            });
+        }
+
+        result.status = 'released';
+        result.releasedBy = req.user._id || req.user.id;
+        result.releasedAt = new Date();
+        await result.save();
+
+        await logActivity(req.user.username, req.user.role, 'RELEASE_RESULT', 'Laboratory Results', `Released result for ${result.testName}`, req.ip);
+
+        res.status(200).json({
+            success: true,
+            message: 'Result released successfully.',
+            data: { result }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// 6. Amend a Released Result
+// The original report is preserved; a new amendment result must go through
+// verification and release again.
+exports.amendResult = async (req, res, next) => {
+    try {
+        const { resultId } = req.params;
+        const { resultValue, remarks, reason } = req.body || {};
+
+        const original = await Result.findById(resultId);
+        if (!original) return res.status(404).json({ success: false, message: 'Result not found.' });
+
+        if (original.status !== 'released') {
+            return res.status(409).json({
+                success: false,
+                message: 'Only released results can be amended.'
+            });
+        }
+
+        if (typeof reason !== 'string' || !reason.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'An amendment reason is required.'
+            });
+        }
+
+        if (typeof resultValue !== 'string' || !resultValue.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'An amended result value is required.'
+            });
+        }
+
+        // Unit and reference range always come from the original approved
+        // configuration, never from the client.
+        const amendment = await Result.create({
+            requestId: original.requestId,
+            testId: original.testId,
+            testName: original.testName,
+            patientId: original.patientId,
+            specimenId: original.specimenId,
+            resultValue: resultValue.trim(),
+            unit: original.unit,
+            referenceRange: original.referenceRange,
+            remarks: typeof remarks === 'string' ? remarks.trim() : '',
+            enteredBy: req.user._id || req.user.id,
+            status: 'pending_verification',
+            amendsResultId: original._id,
+            amendmentReason: reason.trim()
+        });
+
+        original.status = 'amended';
+        original.amendedByResultId = amendment._id;
+        await original.save();
+
+        await logActivity(req.user.username, req.user.role, 'AMEND_RESULT', 'Laboratory Results', `Amended released result for ${original.testName}`, req.ip);
+
+        res.status(201).json({
+            success: true,
+            message: 'Amendment created. It must be verified and released.',
+            data: { result: amendment, amendedResult: original }
+        });
     } catch (error) {
         next(error);
     }
