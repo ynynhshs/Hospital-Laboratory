@@ -195,8 +195,9 @@
 .result-form-section-title {
     margin-bottom: 18px;
     color: var(--color-text);
-    font-size: 18.4px;
-    font-weight: 700;
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
 }
 
 /* 8. Patient and Specimen Information */
@@ -210,19 +211,38 @@
     min-width: 0;
 }
 
+#resultEntryForm .form-label {
+    color: var(--color-text);
+    font-size: 16.5px;
+    font-weight: 800;
+}
+
+#resultEntryForm .form-control {
+    color: var(--color-text);
+    font-size: 16.5px;
+    font-weight: 700;
+}
+
+/* Read-only information fields are highlighted so their values are easy
+   to read at a glance. */
 .result-information-grid .form-control[readonly] {
     background-color: var(--clay-bg-raised);
-    box-shadow: var(--shadow-clay-inset);
-    color: var(--color-text-secondary);
+    box-shadow:
+        var(--shadow-clay-inset),
+        inset 0 0 0 2px rgba(111, 118, 224, 0.28);
+    color: var(--color-text);
+    font-weight: 700;
+    opacity: 1;
     cursor: default;
 }
 
-/* 9. Reference Range Notice */
-.result-range-notice {
-    align-items: flex-start;
-    margin-bottom: 20px;
-    line-height: 1.6;
+.result-information-grid .form-control::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.9;
+    font-weight: 600;
 }
+
+/* 9. Reference Range Notice (removed) */
 
 /* 10. Multi-Component Results */
 .result-component-title {
@@ -275,10 +295,17 @@
 }
 
 /* 12. Disabled Form Controls */
-#resultEntryForm button:disabled,
+#resultEntryForm button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Disabled text fields keep full opacity so their content stays readable. */
 #resultEntryForm input:disabled,
 #resultEntryForm textarea:disabled {
-    opacity: 0.5;
+    opacity: 1;
+    color: var(--color-text);
+    font-weight: 600;
     cursor: not-allowed;
 }
 
@@ -332,7 +359,7 @@
     .result-summary-card { padding: 14px; }
     .result-summary-icon { width: 42px; height: 42px; }
     .result-summary-card .summary-value { font-size: 26.45px; }
-    .result-entry-notice, .result-range-notice { font-size: 13.8px; }
+    .result-entry-notice { font-size: 13.8px; }
     .result-form-section { padding: 18px; }
 }
 

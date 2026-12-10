@@ -238,7 +238,7 @@
     border-radius: var(--radius-pill);
     background-color: var(--clay-bg-raised);
     background-image: var(--clay-glow);
-    box-shadow: var(--shadow-clay-sm);
+    
     color: var(--color-text);
     cursor: pointer;
     transition:
@@ -248,13 +248,13 @@
 }
 
 .theme-toggle:hover {
-    box-shadow: var(--shadow-clay);
+    
     color: var(--color-primary);
     transform: translateY(-1px);
 }
 
 .theme-toggle:active {
-    box-shadow: var(--shadow-clay-inset-sm);
+    
     transform: translateY(1px);
 }
 
@@ -350,19 +350,19 @@
     border-radius: var(--radius-medium);
     background-color: var(--clay-bg-raised);
     background-image: var(--clay-glow);
-    box-shadow: var(--shadow-clay-sm);
+    
     color: var(--color-text);
     font-size: 23px;
     transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .sidebar-toggle:hover {
-    box-shadow: var(--shadow-clay);
+    
     transform: translateY(-1px);
 }
 
 .sidebar-toggle:active {
-    box-shadow: var(--shadow-clay-inset-sm);
+    
     transform: translateY(1px);
 }
 

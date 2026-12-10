@@ -26,7 +26,7 @@
 }
 
 .topbar-title {
-    font-size: 19.55px;
+    font-size: 23.5px;
     font-weight: 700;
 }
 
@@ -44,7 +44,7 @@
 .page-header h1 {
     margin: 10px 0 8px;
     color: var(--color-text);
-    font-size: 26.45px;
+    font-size: 31.7px;
 }
 
 .request-breadcrumb {
@@ -53,7 +53,7 @@
     align-items: center;
     gap: 9px;
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
 }
 
 .request-breadcrumb a {
@@ -92,18 +92,18 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 19.55px;
+    font-size: 23.5px;
 }
 
 .request-setup-notice strong {
     display: block;
     margin-bottom: 5px;
-    font-size: 14.95px;
+    font-size: 17.9px;
 }
 
 .request-setup-notice p {
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
     line-height: 1.6;
 }
 
@@ -123,12 +123,14 @@
 .section-heading h2 {
     margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 18.4px;
+    font-size: 22.1px;
+    font-weight: 800;
 }
 
 .section-heading p {
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
+    font-weight: 600;
     line-height: 1.6;
 }
 
@@ -156,16 +158,17 @@
 
 .detail-item strong {
     color: var(--color-text);
-    font-size: 14.95px;
-    font-weight: 600;
+    font-size: 17.9px;
+    font-weight: 700;
     overflow-wrap: anywhere;
 }
 
 .field-label {
     display: block;
     color: var(--color-text-secondary);
-    font-size: 12.65px;
-    font-weight: 500;
+    font-size: 15.2px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
 }
 
 /* 5. Request Overview Card */
@@ -181,7 +184,8 @@
 .request-overview-main h2 {
     margin-top: 6px;
     color: var(--color-text);
-    font-size: 25.3px;
+    font-size: 30.4px;
+    font-weight: 800;
 }
 
 .request-overview-grid {
@@ -190,6 +194,30 @@
     gap: 20px;
     padding-top: 20px;
 }
+
+/* Request status pill (the script swaps in status-* classes). */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    background-color: var(--clay-bg-raised);
+    box-shadow: var(--shadow-clay-sm);
+    color: var(--color-text-secondary);
+    font-size: 14.4px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-badge.status-pending { color: var(--color-warning); }
+.status-badge.status-submitted { color: var(--color-info); }
+.status-badge.status-accepted { color: var(--color-info); }
+.status-badge.status-in-progress { color: var(--color-info); }
+.status-badge.status-completed { color: var(--color-success); }
+.status-badge.status-cancelled { color: var(--color-danger); }
 
 /* 6. Patient Information */
 .patient-profile {
@@ -212,19 +240,21 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 25.3px;
+    font-size: 30.4px;
     font-weight: 700;
 }
 
 .patient-profile h3 {
     margin-bottom: 6px;
     color: var(--color-text);
-    font-size: 18.4px;
+    font-size: 22.1px;
+    font-weight: 800;
 }
 
 .patient-profile p {
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
+    font-weight: 600;
 }
 
 .patient-details-grid {
@@ -236,7 +266,8 @@
 /* 7. Clinical Notes */
 .empty-detail-text {
     color: var(--color-text-secondary);
-    font-size: 14.95px;
+    font-size: 17.9px;
+    font-weight: 500;
     line-height: 1.7;
     overflow-wrap: anywhere;
 }
@@ -262,15 +293,17 @@
 .request-details-table th,
 .request-details-table td {
     padding: 14px 13px;
-    font-size: 13.8px;
+    font-size: 16.6px;
+    font-weight: 600;
     vertical-align: middle;
 }
 
 .request-details-table th {
     background-color: var(--clay-bg-raised);
     color: var(--color-text-secondary);
-    font-size: 12.65px;
-    font-weight: 700;
+    font-size: 15.2px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
     white-space: nowrap;
     border-radius: var(--radius-small);
     box-shadow: var(--shadow-clay-sm);
@@ -296,6 +329,7 @@
 .empty-table-message {
     padding: 32px 15px !important;
     color: var(--color-text-secondary) !important;
+    font-weight: 600;
     text-align: center;
 }
 
@@ -328,18 +362,20 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 26.45px;
+    font-size: 31.7px;
 }
 
 .timeline-empty-state strong {
     color: var(--color-text);
-    font-size: 14.95px;
+    font-size: 17.9px;
+    font-weight: 700;
 }
 
 .timeline-empty-state p {
-    max-width: 340px;
+    max-width: 380px;
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
+    font-weight: 600;
     line-height: 1.6;
 }
 
@@ -362,7 +398,7 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-primary);
-    font-size: 14.95px;
+    font-size: 17.9px;
     font-weight: 700;
 }
 
@@ -387,19 +423,22 @@
     display: block;
     margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 14.95px;
+    font-size: 17.9px;
+    font-weight: 700;
 }
 
 .timeline-content p {
     margin-bottom: 5px;
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
+    font-weight: 500;
     line-height: 1.6;
 }
 
 .timeline-content span {
     color: var(--color-text-secondary);
-    font-size: 11.5px;
+    font-size: 13.8px;
+    font-weight: 600;
 }
 
 /* 10. Footer Actions */
@@ -434,13 +473,13 @@
 
 .request-edit-field > label {
     color: var(--color-text);
-    font-size: 14.95px;
+    font-size: 17.9px;
     font-weight: 600;
 }
 
 .request-edit-help {
     color: var(--color-text-secondary);
-    font-size: 12.65px;
+    font-size: 15.2px;
     line-height: 1.6;
 }
 
@@ -456,7 +495,7 @@
     box-shadow: var(--shadow-clay-inset);
     color: var(--color-text);
     font-family: inherit;
-    font-size: 14.95px;
+    font-size: 17.9px;
 }
 
 .request-edit-form input:focus,
@@ -527,12 +566,12 @@
 }
 
 .request-edit-result strong {
-    font-size: 13.8px;
+    font-size: 16.6px;
 }
 
 .request-edit-result span {
     color: var(--color-text-secondary);
-    font-size: 12.65px;
+    font-size: 15.2px;
 }
 
 .request-edit-selected-patient {
@@ -541,7 +580,7 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-inset-sm);
     color: var(--color-text);
-    font-size: 13.8px;
+    font-size: 16.6px;
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
@@ -593,26 +632,26 @@
 
 .request-edit-test-option strong {
     color: var(--color-text);
-    font-size: 13.8px;
+    font-size: 16.6px;
     overflow-wrap: anywhere;
 }
 
 .request-edit-test-option small {
     color: var(--color-text-secondary);
-    font-size: 12.65px;
+    font-size: 15.2px;
     line-height: 1.5;
 }
 
 .request-edit-selection-count {
     color: var(--color-primary);
-    font-size: 12.65px;
+    font-size: 15.2px;
     font-weight: 600;
 }
 
 .request-edit-loading {
     padding: 20px;
     color: var(--color-text-secondary);
-    font-size: 13.8px;
+    font-size: 16.6px;
     text-align: center;
 }
 
@@ -622,7 +661,7 @@
     background-color: var(--clay-bg-raised);
     box-shadow: var(--shadow-clay-sm);
     color: var(--color-text);
-    font-size: 13.8px;
+    font-size: 16.6px;
     line-height: 1.6;
 }
 
@@ -680,7 +719,7 @@
         flex-direction: column;
     }
     .request-overview-main h2 {
-        font-size: 21.85px;
+        font-size: 26.2px;
     }
     .request-header-actions {
         align-items: stretch;
@@ -731,10 +770,10 @@
     .patient-avatar {
         width: 45px;
         height: 45px;
-        font-size: 21.85px;
+        font-size: 26.2px;
     }
     .page-header h1 {
-        font-size: 23px;
+        font-size: 27.6px;
     }
     .request-overview-card,
     .details-card {

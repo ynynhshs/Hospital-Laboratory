@@ -182,7 +182,7 @@
     border-radius: var(--radius-pill);
     background-color: var(--clay-bg-raised);
     background-image: var(--clay-glow);
-    box-shadow: var(--shadow-clay-sm);
+    
     color: var(--color-text);
     font-size: 12.65px;
     font-weight: 700;
@@ -191,13 +191,13 @@
 }
 
 .request-action-button:hover {
-    box-shadow: var(--shadow-clay);
+    
     color: var(--color-primary);
     transform: translateY(-1px);
 }
 
 .request-action-button:active {
-    box-shadow: var(--shadow-clay-inset-sm);
+    
     transform: translateY(1px);
 }
 
@@ -294,6 +294,69 @@
 /* ==========================================
    MODAL OVERRIDES (Fix Layout)
    ========================================== */
+
+/* Patient picker: keep the table from being squashed by allowing
+   horizontal scrolling inside the results box when needed. */
+#modalPatientResults {
+    overflow-x: auto;
+}
+
+.patient-picker-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.patient-picker-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 9px 11px;
+    background-color: #eef1f6;
+    color: #555;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.patient-picker-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #e6e6e6;
+    color: #333;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.patient-picker-table td:first-child,
+.patient-picker-table td:nth-child(3),
+.patient-picker-table td:nth-child(4) {
+    white-space: nowrap;
+}
+
+.patient-picker-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.patient-picker-table tbody tr:hover td {
+    background-color: #f3f4f6;
+}
+
+.patient-picker-table tbody tr.is-selected td {
+    background-color: #e0f2fe;
+}
+
+.patient-picker-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.patient-picker-table .btn-small {
+    min-height: 30px;
+    padding: 5px 14px;
+    white-space: nowrap;
+}
 
 /* Force the patient display box to align left */
 #selectedPatientDisplay {

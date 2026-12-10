@@ -19,7 +19,15 @@
 
     // Chart instance state
     let statusChartInstance = null;
+    let statusChartThemeObserver = null;
     let currentUser = null;
+
+    // Chart text must stay readable in both light and dark themes.
+    function getChartTextColor() {
+        return document.documentElement.getAttribute('data-theme') === 'dark'
+            ? '#e4e7f0'
+            : '#323a4c';
+    }
 
     // 2. Display Current Date
     function displayDashboardDate() {
@@ -91,23 +99,38 @@
                     legend: {
                         position: 'bottom',
                         labels: {
-                            color: '#64748b', // Slate gray text
-                            padding: 20,
-                            font: { family: 'inherit', size: 13 },
+                            color: getChartTextColor(),
+                            padding: 26,
+                            font: { family: 'inherit', size: 22, weight: '800' },
                             usePointStyle: true,
-                            boxWidth: 8
+                            pointStyle: 'circle',
+                            boxWidth: 16,
+                            boxHeight: 16
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                        titleFont: { size: 14 },
-                        bodyFont: { size: 14 },
+                        backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                        titleFont: { size: 20, weight: '700' },
+                        bodyFont: { size: 20, weight: '600' },
                         padding: 12,
                         displayColors: true
                     }
                 }
             }
         });
+
+        // Re-color the chart text when the user switches themes.
+        if (!statusChartThemeObserver && window.MutationObserver) {
+            statusChartThemeObserver = new MutationObserver(() => {
+                if (!statusChartInstance) return;
+                statusChartInstance.options.plugins.legend.labels.color = getChartTextColor();
+                statusChartInstance.update('none');
+            });
+            statusChartThemeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
+        }
     }
 
     // 5. Load Live Dashboard Data

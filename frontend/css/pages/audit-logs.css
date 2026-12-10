@@ -377,7 +377,7 @@
     border: none;
     border-radius: var(--radius-pill);
     background-color: var(--clay-bg-raised);
-    box-shadow: var(--shadow-clay-sm);
+    
     color: var(--color-text);
     font-size: 12.65px;
     font-weight: 700;
@@ -386,13 +386,13 @@
 }
 
 .audit-view-button:hover {
-    box-shadow: var(--shadow-clay);
+    
     color: var(--color-primary);
     transform: translateY(-1px);
 }
 
 .audit-view-button:active {
-    box-shadow: var(--shadow-clay-inset-sm);
+    
     transform: translateY(1px);
 }
 

@@ -214,6 +214,30 @@
         return statusClasses[status] || 'badge-neutral';
     }
 
+    function getSpecimenStatusBadgeClass(status) {
+        const statusClasses = { pending: 'badge-pending', collected: 'badge-info', received: 'badge-progress', accepted: 'badge-completed', rejected: 'badge-cancelled' };
+        return statusClasses[status] || 'badge-neutral';
+    }
+
+    function getResultStatusBadgeClass(status) {
+        const statusClasses = {
+            draft: 'badge-neutral',
+            pending_verification: 'badge-pending',
+            verified: 'badge-progress',
+            released: 'badge-completed',
+            returned_for_correction: 'badge-warning',
+            amended: 'badge-cancelled'
+        };
+        return statusClasses[status] || 'badge-neutral';
+    }
+
+    // The request ID of a related record (specimen or result). Related records
+    // arrive with requestId either populated (object) or as a raw ID.
+    function getRecordRequestId(record) {
+        if (!record || !record.requestId) return '';
+        return String(record.requestId._id || record.requestId);
+    }
+
     function displayRequestedTests(tests) {
         if (!requestedTestsTableBody) return;
         requestedTestsTableBody.replaceChildren();
@@ -248,8 +272,45 @@
         });
     }
 
-    function displaySpecimenInformation() {
-        displayTableMessage(specimenTableBody, 'No specimen records have been recorded for this request yet.', 6);
+    function displaySpecimenInformation(specimens, errorMessage) {
+        if (!specimenTableBody) return;
+        specimenTableBody.replaceChildren();
+
+        if (errorMessage) {
+            displayTableMessage(specimenTableBody, errorMessage, 6);
+            return;
+        }
+
+        if (!Array.isArray(specimens) || specimens.length === 0) {
+            displayTableMessage(specimenTableBody, 'No specimen records have been recorded for this request yet.', 6);
+            return;
+        }
+
+        specimens.forEach((specimen) => {
+            const row = document.createElement('tr');
+
+            [
+                specimen.specimenCode,
+                specimen.specimenType,
+                formatDateTime(specimen.collectedAt),
+                formatDateTime(specimen.receivedAt),
+                specimen.notes || 'Not recorded'
+            ].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value || 'Not available';
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement('td');
+            const statusBadge = document.createElement('span');
+            const status = specimen.status || 'pending';
+            statusBadge.className = `badge ${getSpecimenStatusBadgeClass(status)}`;
+            statusBadge.textContent = formatLabel(status);
+            statusCell.appendChild(statusBadge);
+            row.appendChild(statusCell);
+
+            specimenTableBody.appendChild(row);
+        });
     }
 
     function displayTimelineEmptyState(container, title, description) {
@@ -312,8 +373,92 @@
         }
     }
 
-    function displayResults() {
-        displayTableMessage(requestResultsTableBody, 'No laboratory results have been recorded yet.', 5);
+    function displayResults(results, errorMessage) {
+        if (!requestResultsTableBody) return;
+        requestResultsTableBody.replaceChildren();
+
+        if (errorMessage) {
+            displayTableMessage(requestResultsTableBody, errorMessage, 5);
+            return;
+        }
+
+        if (!Array.isArray(results) || results.length === 0) {
+            displayTableMessage(requestResultsTableBody, 'No laboratory results have been recorded yet.', 5);
+            return;
+        }
+
+        results.forEach((result) => {
+            const row = document.createElement('tr');
+
+            const testCell = document.createElement('td');
+            testCell.textContent = result.testName || 'Not available';
+            row.appendChild(testCell);
+
+            const statusCell = document.createElement('td');
+            const statusBadge = document.createElement('span');
+            const status = result.status || 'pending_verification';
+            statusBadge.className = `badge ${getResultStatusBadgeClass(status)}`;
+            statusBadge.textContent = formatLabel(status);
+            statusCell.appendChild(statusBadge);
+            row.appendChild(statusCell);
+
+            [
+                formatUserName(result.enteredBy),
+                formatUserName(result.verifiedBy),
+                formatDateTime(result.releasedAt)
+            ].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value || 'Not available';
+                row.appendChild(cell);
+            });
+
+            requestResultsTableBody.appendChild(row);
+        });
+    }
+
+    // Specimen and result records are stored in their own collections, so
+    // they are retrieved separately and matched to this laboratory request.
+    async function loadRequestRelatedRecords(request) {
+        const targetRequestId = String(request?._id || requestId || '');
+
+        displayTableMessage(specimenTableBody, 'Loading specimen records...', 6);
+        displayTableMessage(requestResultsTableBody, 'Loading laboratory results...', 5);
+
+        const loadSpecimens = window.MediLinkAPI.request('/specimens', { method: 'GET' })
+            .then((response) => {
+                const specimens = (response.data?.specimens || [])
+                    .filter((specimen) => getRecordRequestId(specimen) === targetRequestId);
+                displaySpecimenInformation(specimens);
+            })
+            .catch((error) => {
+                console.error('Specimen records retrieval failed:', error);
+                if (error.status === 401) {
+                    window.location.replace('login.html');
+                    return;
+                }
+                displaySpecimenInformation(null, error.status === 403
+                    ? 'Specimen records are not available for your account role.'
+                    : 'Unable to load specimen records for this request.');
+            });
+
+        const loadResults = window.MediLinkAPI.request('/results', { method: 'GET' })
+            .then((response) => {
+                const results = (response.data?.results || [])
+                    .filter((result) => getRecordRequestId(result) === targetRequestId);
+                displayResults(results);
+            })
+            .catch((error) => {
+                console.error('Laboratory results retrieval failed:', error);
+                if (error.status === 401) {
+                    window.location.replace('login.html');
+                    return;
+                }
+                displayResults(null, error.status === 403
+                    ? 'Laboratory results are not available for your account role.'
+                    : 'Unable to load laboratory results for this request.');
+            });
+
+        await Promise.all([loadSpecimens, loadResults]);
     }
 
     function displayRequestActivities(activities) {
@@ -324,15 +469,14 @@
         }
     }
 
-    function displayRequestDetails(request) {
+    async function displayRequestDetails(request) {
         displayRequestOverview(request);
         displayPatientInformation(request.patient);
         displayClinicalNotes(request.clinicalNotes);
         displayRequestedTests(request.tests || []);
-        displaySpecimenInformation();
         displayProcessingTimeline(request.activities || []);
-        displayResults();
         displayRequestActivities(request.activities || []);
+        await loadRequestRelatedRecords(request);
 
         currentRequest = request;
 
@@ -738,7 +882,7 @@
             const response = await window.MediLinkAPI.request(`/lab-requests/${encodeURIComponent(requestId)}`, { method: 'PATCH', body: updateData });
             const updatedRequest = response.data?.laboratoryRequest;
             if (!updatedRequest) throw new Error('The server did not return the updated laboratory request.');
-            displayRequestDetails(updatedRequest);
+            await displayRequestDetails(updatedRequest);
             updateSucceeded = true;
         } catch (error) {
             console.error('Laboratory request draft update failed:', error);
@@ -778,7 +922,7 @@
             const response = await window.MediLinkAPI.request(`/lab-requests/${encodeURIComponent(requestId)}/submit`, { method: 'POST' });
             const updatedRequest = response.data?.laboratoryRequest;
             if (!updatedRequest) throw new Error('The submission response contains no updated laboratory request.');
-            displayRequestDetails(updatedRequest);
+            await displayRequestDetails(updatedRequest);
             updateRequestNotice('Laboratory Request Submitted', 'The laboratory request has been submitted successfully.');
         } catch (error) {
             console.error('Laboratory request submission failed:', error);
@@ -847,7 +991,7 @@
             const response = await window.MediLinkAPI.request(`/lab-requests/${encodeURIComponent(requestId)}`, { method: 'GET' });
             const laboratoryRequest = response.data?.laboratoryRequest;
             if (!laboratoryRequest) throw new Error('The laboratory request response contains no request information.');
-            displayRequestDetails(laboratoryRequest);
+            await displayRequestDetails(laboratoryRequest);
         } catch (error) {
             console.error('Laboratory request details retrieval failed:', error);
             if (error.status === 401) {

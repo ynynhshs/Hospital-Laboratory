@@ -831,11 +831,14 @@
             createRequestModal.hidden = false;
             
             // Reset modal state
-            modalPatientSearch.value = '';
-            modalPatientResults.innerHTML = '<p style="color: #888;">Search to find a patient...</p>';
-            selectedPatientDisplay.hidden = true;
-            submitRequestBtn.disabled = true;
+            if (modalPatientSearch) modalPatientSearch.value = '';
+            if (selectedPatientDisplay) selectedPatientDisplay.hidden = true;
+            if (submitRequestBtn) submitRequestBtn.disabled = true;
             selectedPatientId = null;
+
+            // Show the latest patient records so a patient can be picked
+            // even without typing a search term.
+            loadPatientSuggestions();
 
             // Populate requesting-clinician picker for staff creators.
             populateRequestingClinicians();
@@ -907,56 +910,184 @@
     if (closeModalButton) closeModalButton.addEventListener('click', closeRequestModal);
     if (cancelModalButton) cancelModalButton.addEventListener('click', closeRequestModal);
 
+    // ==========================================
+    // 12b. PATIENT PICKER (CREATE REQUEST MODAL)
+    // ==========================================
+
+    function showPatientPickerMessage(message, isError = false) {
+        if (!modalPatientResults) return;
+
+        modalPatientResults.replaceChildren();
+
+        const paragraph = document.createElement('p');
+
+        paragraph.style.margin = '0';
+        paragraph.style.color = isError ? 'red' : '#888';
+        paragraph.textContent = message;
+
+        modalPatientResults.appendChild(paragraph);
+    }
+
+    function selectPatient(patient, selectedRow) {
+        if (!patient) return;
+
+        selectedPatientId = patient._id;
+
+        if (selectedPatientName) {
+            selectedPatientName.textContent = formatPatientName(patient);
+        }
+
+        if (selectedPatientCode) {
+            selectedPatientCode.textContent =
+                `(${patient.patientId || patient.patientCode || 'N/A'})`;
+        }
+
+        if (selectedPatientDisplay) {
+            selectedPatientDisplay.hidden = false;
+        }
+
+        if (submitRequestBtn) {
+            submitRequestBtn.disabled = false;
+        }
+
+        modalPatientResults?.querySelectorAll('tbody tr').forEach((row) => {
+            row.classList.toggle('is-selected', row === selectedRow);
+        });
+    }
+
+    // Render patients as a compact, clickable table. Used both for the
+    // default patient list and for search results.
+    function renderPatientPickerTable(patients, emptyMessage) {
+        if (!modalPatientResults) return;
+
+        modalPatientResults.replaceChildren();
+
+        if (!Array.isArray(patients) || patients.length === 0) {
+            showPatientPickerMessage(emptyMessage);
+            return;
+        }
+
+        const table = document.createElement('table');
+
+        table.className = 'patient-picker-table';
+
+        const headerRow = document.createElement('tr');
+
+        ['Patient ID', 'Patient Name', 'Sex', 'Contact', ''].forEach((label) => {
+            const headerCell = document.createElement('th');
+            headerCell.textContent = label;
+            headerRow.appendChild(headerCell);
+        });
+
+        const thead = document.createElement('thead');
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tableBody = document.createElement('tbody');
+
+        patients.forEach((patient) => {
+            const row = document.createElement('tr');
+
+            if (String(patient._id) === String(selectedPatientId)) {
+                row.classList.add('is-selected');
+            }
+
+            [
+                patient.patientId || patient.patientCode || 'N/A',
+                formatPatientName(patient),
+                patient.sex || 'N/A',
+                patient.contactNo || patient.contactNumber || 'N/A'
+            ].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement('td');
+            const selectButton = document.createElement('button');
+
+            selectButton.type = 'button';
+            selectButton.className = 'btn btn-secondary btn-small';
+            selectButton.textContent = 'Select';
+            selectButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                selectPatient(patient, row);
+            });
+
+            actionCell.appendChild(selectButton);
+            row.appendChild(actionCell);
+
+            row.addEventListener('click', () => selectPatient(patient, row));
+
+            tableBody.appendChild(row);
+        });
+
+        table.appendChild(tableBody);
+        modalPatientResults.appendChild(table);
+    }
+
+    // Show the most recent patient records so a user can pick a patient
+    // without typing a search term.
+    async function loadPatientSuggestions() {
+        if (!modalPatientResults) return;
+
+        showPatientPickerMessage('Loading patients...');
+
+        try {
+            const response = await window.MediLinkAPI.request(
+                '/patients?page=1&limit=5',
+                { method: 'GET' }
+            );
+
+            renderPatientPickerTable(
+                response.data?.patients || [],
+                'No patient records found.'
+            );
+        } catch (error) {
+            showPatientPickerMessage(
+                `Unable to load patients: ${error.message}`,
+                true
+            );
+        }
+    }
+
     if (modalSearchPatientBtn) {
         modalSearchPatientBtn.addEventListener('click', async () => {
             const searchTerm = modalPatientSearch.value.trim();
-            if (!searchTerm) return;
 
-            modalPatientResults.innerHTML = '<p>Searching...</p>';
+            // With no search term, fall back to browsing the latest records.
+            if (!searchTerm) {
+                loadPatientSuggestions();
+                return;
+            }
+
+            showPatientPickerMessage('Searching patients...');
 
             try {
-                // This calls your existing /api/v1/patients endpoint!
                 const response = await window.MediLinkAPI.request(
-                    `/patients?search=${encodeURIComponent(searchTerm)}&limit=5`,
+                    `/patients?search=${encodeURIComponent(searchTerm)}&limit=10`,
                     { method: 'GET' }
                 );
 
-                const patients = response.data.patients || [];
-                modalPatientResults.innerHTML = '';
-
-                if (patients.length === 0) {
-                    modalPatientResults.innerHTML = '<p>No patients found in MediAdmit.</p>';
-                    return;
-                }
-
-                               patients.forEach(patient => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'btn btn-outline';
-                    btn.style.display = 'block';
-                    btn.style.width = '100%';
-                    btn.style.marginBottom = '5px';
-                    btn.style.textAlign = 'left';
-                    
-                    // UPDATED to patientId
-                    btn.textContent = `${patient.patientId} - ${patient.firstName} ${patient.lastName}`;
-                    
-                    btn.addEventListener('click', () => {
-                        selectedPatientId = patient._id;
-                        selectedPatientName.textContent = `${patient.firstName} ${patient.lastName} `;
-                        
-                        // UPDATED to patientId
-                        selectedPatientCode.textContent = `(${patient.patientId})`;
-                        
-                        selectedPatientDisplay.hidden = false;
-                        submitRequestBtn.disabled = false;
-                    });
-
-                    modalPatientResults.appendChild(btn);
-                });
+                renderPatientPickerTable(
+                    response.data?.patients || [],
+                    'No matching patients found.'
+                );
 
             } catch (error) {
-                modalPatientResults.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                showPatientPickerMessage(
+                    `Error: ${error.message}`,
+                    true
+                );
+            }
+        });
+    }
+
+    if (modalPatientSearch) {
+        modalPatientSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                modalSearchPatientBtn?.click();
             }
         });
     }

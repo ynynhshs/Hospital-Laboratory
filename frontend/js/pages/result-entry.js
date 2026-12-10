@@ -19,6 +19,8 @@
     const resultPatientName = document.getElementById('resultPatientName');
     const resultTestName = document.getElementById('resultTestName');
     const resultSpecimenType = document.getElementById('resultSpecimenType');
+    const resultSpecimenCode = document.getElementById('resultSpecimenCode');
+    const resultCompletedDate = document.getElementById('resultCompletedDate');
     const resultUnit = document.getElementById('resultUnit');
     const resultReferenceRange = document.getElementById('resultReferenceRange');
     const resultValue = document.getElementById('resultValue');
@@ -32,6 +34,19 @@
     let selectedTestData = null;
 
     // 2. Load Data
+    function formatDateTime(value) {
+        if (!value) return 'Not available';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'Not available';
+        return date.toLocaleString('en-PH', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
     async function loadAwaitingResults() {
         try {
             const response = await window.MediLinkAPI.request('/results/awaiting', { method: 'GET' });
@@ -88,7 +103,7 @@
                 <td>${row.patientName}</td>
                 <td>${row.testName}</td>
                 <td>${row.specimenType}</td>
-                <td>${new Date().toLocaleDateString()}</td>
+                <td>${row.completedAt ? formatDateTime(row.completedAt) : 'N/A'}</td>
                 <td>${statusBadge}</td>
                 <td><button class="btn btn-secondary btn-small enter-result-btn">${row.isReturned ? 'Correct' : 'Enter Result'}</button></td>
             `;
@@ -136,6 +151,8 @@
         resultPatientName.value = row.patientName;
         resultTestName.value = row.testName;
         resultSpecimenType.value = row.specimenType || 'N/A';
+        if (resultSpecimenCode) resultSpecimenCode.value = row.specimenCode || 'N/A';
+        if (resultCompletedDate) resultCompletedDate.value = formatDateTime(row.completedAt);
         resultUnit.value = row.unit || '';
         resultReferenceRange.value = row.referenceRange || '';
 

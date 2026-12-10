@@ -69,6 +69,32 @@
             : 'Not specified in the selected request';
     }
 
+    // The linked laboratory request ID of a specimen record. The API may
+    // return the request either populated (object) or as a raw ID.
+    function getSpecimenRequestId(specimen) {
+        if (!specimen || !specimen.requestId) return null;
+        return String(specimen.requestId._id || specimen.requestId);
+    }
+
+    // Fetch every laboratory request (the API paginates at 100 per page).
+    async function fetchAllLaboratoryRequests() {
+        const requests = [];
+        let page = 1;
+        let totalPages = 1;
+
+        do {
+            const response = await window.MediLinkAPI.request(
+                `/lab-requests?limit=100&page=${page}`,
+                { method: 'GET' }
+            );
+            requests.push(...(response.data.requests || []));
+            totalPages = response.data.pagination?.totalPages || 1;
+            page += 1;
+        } while (page <= totalPages);
+
+        return requests;
+    }
+
     // 2. Fetch User Info
     function displayUserInformation(user) {
         const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username;
@@ -181,7 +207,7 @@
         document.getElementById('rejectedSpecimensCount').textContent = allSpecimens.filter(s => s.status === 'rejected').length;
     }
 
-    // 6. Modal Logic - Fetch Pending Requests
+    // 6. Modal Logic - Fetch Requests Awaiting a Specimen
     async function openModal() {
         specimenModal.hidden = false;
         modalRequestSelect.innerHTML = '<option value="">Loading requests...</option>';
@@ -189,13 +215,21 @@
         requestLookup = new Map();
 
         try {
-            // Fetch requests eligible for specimen collection (everything except cancelled).
-            const response = await window.MediLinkAPI.request('/lab-requests?limit=100', { method: 'GET' });
-            const allRequests = response.data.requests || [];
-            const requests = allRequests.filter(r => r.status !== 'cancelled');
+            // Refresh specimens first so requests that already have a
+            // registered specimen are excluded from the dropdown.
+            await loadSpecimens();
+
+            const registeredRequestIds = new Set(
+                allSpecimens.map(getSpecimenRequestId).filter(Boolean)
+            );
+
+            const allRequests = await fetchAllLaboratoryRequests();
+            const requests = allRequests.filter(r =>
+                r.status !== 'cancelled' && !registeredRequestIds.has(String(r._id))
+            );
 
             if (requests.length === 0) {
-                modalRequestSelect.innerHTML = '<option value="">No requests ready for specimen collection</option>';
+                modalRequestSelect.innerHTML = '<option value="">No requests awaiting specimen collection</option>';
                 return;
             }
 

@@ -544,7 +544,7 @@
     border-radius: 12px;
     color: #fff;
     background: linear-gradient(110deg, #1d657c, #25899a);
-    box-shadow: 0 9px 18px rgba(24, 103, 125, 0.18);
+    
     cursor: pointer;
     font-size: 14.95px;
     font-weight: 750;
@@ -552,13 +552,13 @@
 }
 
 .btn:hover:not(:disabled) {
-    box-shadow: 0 12px 23px rgba(24, 103, 125, 0.25);
+    
     filter: brightness(1.04);
     transform: translateY(-1px);
 }
 
 .btn:active:not(:disabled) {
-    box-shadow: 0 4px 10px rgba(24, 103, 125, 0.16);
+    
     transform: translateY(0);
 }
 
