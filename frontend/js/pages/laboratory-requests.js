@@ -223,6 +223,59 @@
             .replace(/\b\w/g, (character) => character.toUpperCase());
     }
 
+    let catalogPriceMap = new Map();
+
+    async function ensurePriceMap() {
+        if (catalogPriceMap.size > 0 || !window.MediLinkLabPrices) {
+            return catalogPriceMap;
+        }
+
+        try {
+            catalogPriceMap = await window.MediLinkLabPrices.loadAllPrices();
+        } catch (error) {
+            console.error('Laboratory price loading failed:', error);
+            catalogPriceMap = new Map();
+        }
+
+        return catalogPriceMap;
+    }
+
+    // Sum the per-test prices of a laboratory request. Captured snapshots
+    // are authoritative; the current catalog price is used only for legacy
+    // requests that never captured a price.
+    function getRequestTotalCentavos(request) {
+        if (!Array.isArray(request?.tests)) {
+            return 0;
+        }
+
+        return request.tests.reduce((total, requestedTest) => {
+            const snapshot = requestedTest?.testSnapshot || {};
+            let unitPrice;
+
+            if (snapshot.priceCapturedAt && Number.isInteger(snapshot.unitPriceCentavos)) {
+                unitPrice = snapshot.unitPriceCentavos;
+            } else {
+                const fallback = requestedTest?.test
+                    ? catalogPriceMap.get(String(requestedTest.test))
+                    : null;
+
+                unitPrice = fallback
+                    ? fallback.priceCentavos
+                    : (Number.isInteger(snapshot.unitPriceCentavos) ? snapshot.unitPriceCentavos : 0);
+            }
+
+            return total + unitPrice;
+        }, 0);
+    }
+
+    function formatPrice(centavos) {
+        if (window.MediLinkLabPrices) {
+            return window.MediLinkLabPrices.formatCentavos(centavos);
+        }
+
+        return `PHP ${((Number(centavos) || 0) / 100).toFixed(2)}`;
+    }
+
     // ==========================================
     // 5. STATUS AND PRIORITY STYLING
     // ==========================================
@@ -310,6 +363,13 @@
                     Array.isArray(request.tests)
                         ? request.tests.length
                         : 0
+                )
+            );
+
+            // Total Price (sum of the captured test-price snapshots)
+            row.appendChild(
+                createTableCell(
+                    formatPrice(getRequestTotalCentavos(request))
                 )
             );
 
@@ -518,6 +578,8 @@
             const requests = result.requests || [];
             const pagination = result.pagination;
 
+            await ensurePriceMap();
+
             displayRequests(requests);
 
             currentPage = pagination.page;
@@ -711,6 +773,7 @@
     const submitRequestBtn = document.getElementById('submitRequestBtn');
 
     let selectedPatientId = null;
+    let currentPriceMap = new Map();
 
     async function populateRequestingClinicians() {
         const group = document.getElementById('requestingClinicianGroup');
@@ -749,6 +812,20 @@
         }
     }
 
+    function updateSelectedTestTotal() {
+        const totalElement = document.getElementById('modalTestTotal');
+        if (!totalElement) return;
+
+        let totalCentavos = 0;
+
+        document.querySelectorAll('.modal-test-checkbox:checked').forEach((checkbox) => {
+            const price = currentPriceMap.get(String(checkbox.value));
+            if (price) totalCentavos += price.priceCentavos;
+        });
+
+        totalElement.textContent = `Selected total: ${formatPrice(totalCentavos)}`;
+    }
+
         if (createRequestButton && createRequestModal) {
         createRequestButton.addEventListener('click', async () => {
             createRequestModal.hidden = false;
@@ -763,14 +840,22 @@
             // Populate requesting-clinician picker for staff creators.
             populateRequestingClinicians();
 
-            // NEW: Load the test catalog
+            // Load the test catalog together with its prices.
             const testListContainer = document.getElementById('modalTestList');
+            const totalElement = document.getElementById('modalTestTotal');
             testListContainer.innerHTML = '<p style="color: #888; margin: 0;">Loading available tests...</p>';
+            if (totalElement) totalElement.textContent = 'Selected total: ₱0.00';
 
             try {
-                // Fetch tests from the Test Catalog API
-                const testResponse = await window.MediLinkAPI.request('/test-catalog?limit=100', { method: 'GET' });
+                const [testResponse, prices] = await Promise.all([
+                    window.MediLinkAPI.request('/test-catalog?limit=100', { method: 'GET' }),
+                    window.MediLinkLabPrices
+                        ? window.MediLinkLabPrices.loadAllPrices().catch(() => new Map())
+                        : Promise.resolve(new Map())
+                ]);
+
                 const tests = testResponse.data.tests || [];
+                currentPriceMap = prices;
 
                 if (tests.length === 0) {
                     testListContainer.innerHTML = '<p style="color: red; margin: 0;">No active tests found in the catalog. Please add tests first.</p>';
@@ -778,10 +863,10 @@
                 }
 
                 testListContainer.innerHTML = ''; // Clear loading text
-                
-                                tests.forEach(test => {
+
+                tests.forEach(test => {
                     const label = document.createElement('label');
-                    
+
                     const checkbox = document.createElement('input');
                     checkbox.type = 'checkbox';
                     checkbox.value = test._id;
@@ -793,9 +878,19 @@
                     const tName = test.testName || test.name || 'Unknown Test';
                     textSpan.textContent = `${tCode} - ${tName}`;
 
+                    const price = currentPriceMap.get(String(test._id));
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'modal-test-price';
+                    priceSpan.textContent = price
+                        ? formatPrice(price.priceCentavos)
+                        : 'No price';
+
+                    checkbox.addEventListener('change', updateSelectedTestTotal);
+
                     label.appendChild(checkbox);
                     label.appendChild(textSpan);
-                    
+                    label.appendChild(priceSpan);
+
                     testListContainer.appendChild(label);
                 });
 

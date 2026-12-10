@@ -349,7 +349,29 @@
     .catalog-notice { font-size: 13.8px; }
 }
 
-/* 12. Reduced Motion Support */
+/* 12. Form Hints */
+.form-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* 13. Laboratory Price Display */
+.catalog-price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.catalog-price-note {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* 14. Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
     .catalog-summary-card,
     .table-action,

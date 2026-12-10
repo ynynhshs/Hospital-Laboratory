@@ -32,6 +32,42 @@
     const submitSpecimenBtn = document.getElementById('submitSpecimenBtn');
 
     let allSpecimens = []; // Store for client-side filtering
+    let requestLookup = new Map(); // Selected laboratory requests by ID
+
+    // Collect the distinct specimen types of the tests in a request.
+    function getRequestSpecimenTypes(request) {
+        const types = new Set();
+
+        (request.tests || []).forEach((test) => {
+            if (test.status === 'cancelled') return;
+
+            const specimenType = test.testSnapshot && test.testSnapshot.specimenType;
+
+            if (specimenType && String(specimenType).trim()) {
+                types.add(String(specimenType).trim());
+            }
+        });
+
+        return Array.from(types);
+    }
+
+    // The specimen type always comes from the selected laboratory request.
+    function updateModalSpecimenType() {
+        if (!modalSpecimenType || !modalRequestSelect) return;
+
+        const request = requestLookup.get(String(modalRequestSelect.value));
+
+        if (!request) {
+            modalSpecimenType.value = '';
+            return;
+        }
+
+        const types = getRequestSpecimenTypes(request);
+
+        modalSpecimenType.value = types.length
+            ? types.join(', ')
+            : 'Not specified in the selected request';
+    }
 
     // 2. Fetch User Info
     function displayUserInformation(user) {
@@ -149,7 +185,9 @@
     async function openModal() {
         specimenModal.hidden = false;
         modalRequestSelect.innerHTML = '<option value="">Loading requests...</option>';
-        
+        modalSpecimenType.value = '';
+        requestLookup = new Map();
+
         try {
             // Fetch requests eligible for specimen collection (everything except cancelled).
             const response = await window.MediLinkAPI.request('/lab-requests?limit=100', { method: 'GET' });
@@ -161,6 +199,8 @@
                 return;
             }
 
+            requestLookup = new Map(requests.map(req => [String(req._id), req]));
+
             modalRequestSelect.innerHTML = '<option value="">-- Select Request --</option>';
             requests.forEach(req => {
                 const patientName = req.patient ? `${req.patient.firstName} ${req.patient.lastName}` : 'Unknown';
@@ -169,8 +209,12 @@
                 option.textContent = `${req.requestNumber} - ${patientName}`;
                 modalRequestSelect.appendChild(option);
             });
+
+            updateModalSpecimenType();
         } catch (error) {
             modalRequestSelect.innerHTML = '<option value="">Error loading requests</option>';
+            requestLookup = new Map();
+            modalSpecimenType.value = '';
         }
     }
 
@@ -182,6 +226,11 @@
 
         if (!requestId) {
             window.MediLinkModal.alert('Please select a laboratory request.');
+            return;
+        }
+
+        if (!specimenType || specimenType === 'Not specified in the selected request') {
+            window.MediLinkModal.alert('The selected laboratory request has no specimen type to record.');
             return;
         }
 
@@ -201,6 +250,7 @@
             window.MediLinkModal.alert('Specimen registered successfully!');
             specimenModal.hidden = true;
             modalRequestSelect.value = '';
+            modalSpecimenType.value = '';
             modalSpecimenNotes.value = '';
             
             // Force a fresh reload of the table
@@ -216,6 +266,7 @@
 
     // 8. Event Listeners
     if (registerSpecimenButton) registerSpecimenButton.addEventListener('click', openModal);
+    if (modalRequestSelect) modalRequestSelect.addEventListener('change', updateModalSpecimenType);
     if (closeSpecimenModalBtn) closeSpecimenModalBtn.addEventListener('click', () => specimenModal.hidden = true);
     if (cancelSpecimenModalBtn) cancelSpecimenModalBtn.addEventListener('click', () => specimenModal.hidden = true);
     if (submitSpecimenBtn) submitSpecimenBtn.addEventListener('click', submitSpecimen);

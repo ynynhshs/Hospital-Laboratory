@@ -203,6 +203,7 @@
                                         <th>Requested By</th>
                                         <th>Requested Date</th>
                                         <th>Number of Tests</th>
+                                        <th>Total Price</th>
                                         <th>Priority</th>
                                         <th>Status</th>
                                         <th>Actions</th>
@@ -210,7 +211,7 @@
                                 </thead>
                                 <tbody id="laboratoryRequestsTableBody">
                                     <tr>
-                                        <td colspan="8">
+                                        <td colspan="9">
                                             <div class="empty-state">
                                                 <div class="empty-state-icon">▤</div>
                                                 <h3 class="empty-state-title">No laboratory requests available</h3>
@@ -283,6 +284,7 @@
                     <div id="modalTestList" style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 4px; background: #fff;">
                         <p style="color: #888; margin: 0;">Loading available tests...</p>
                     </div>
+                    <div class="modal-test-total" id="modalTestTotal" aria-live="polite">Selected total: ₱0.00</div>
                 </div>
 
                 <!-- Clinical Notes -->
@@ -300,6 +302,7 @@
 
     <script src="../js/api/api.js"></script>
     <script src="../js/auth/auth.js"></script>
+    <script src="../js/utils/lab-prices.js"></script>
     <script src="../js/pages/laboratory-requests.js"></script>
 </body>
 </html>

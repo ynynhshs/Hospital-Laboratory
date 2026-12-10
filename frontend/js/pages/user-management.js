@@ -41,7 +41,9 @@
         'lab_receptionist',
         'lab_technologist',
         'result_verifier',
-        'requesting_clinician'
+        'requesting_clinician',
+        'billing_admin',
+        'billing_staff'
     ];
 
     const FALLBACK_PAGES = [
@@ -66,7 +68,9 @@
         lab_receptionist: 'Laboratory Receptionist',
         lab_technologist: 'Laboratory Technologist',
         result_verifier: 'Result Verifier',
-        requesting_clinician: 'Requesting Clinician'
+        requesting_clinician: 'Requesting Clinician',
+        billing_admin: 'Billing Administrator',
+        billing_staff: 'Billing Staff'
     };
 
     const PAGE_LABELS = {

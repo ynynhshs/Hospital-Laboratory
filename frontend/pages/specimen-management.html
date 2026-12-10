@@ -240,15 +240,9 @@
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">
-                    <label>2. Specimen Type</label>
-                    <select id="modalSpecimenType" class="form-control">
-                        <option value="Blood">Blood</option>
-                        <option value="Urine">Urine</option>
-                        <option value="Stool">Stool</option>
-                        <option value="Sputum">Sputum</option>
-                        <option value="Swab">Swab</option>
-                        <option value="Other">Other</option>
-                    </select>
+                    <label for="modalSpecimenType">2. Specimen Type</label>
+                    <input type="text" id="modalSpecimenType" class="form-control" placeholder="Select a laboratory request first" readonly>
+                    <small style="color: #666; display: block; margin-top: 4px;">Automatically taken from the laboratory tests in the selected request. It cannot be edited.</small>
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">

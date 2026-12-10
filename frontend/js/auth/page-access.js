@@ -12,6 +12,19 @@
     const ALWAYS_ALLOWED_PAGES = ['change-password.html'];
     const PAGE_ALIASES = { 'request-details.html': 'laboratory-requests.html' };
 
+    // Mirrors ROLE_DEFAULT_PAGES in backend/src/shared/constants/user-access.js.
+    // Applied only when the user has no explicit allowedPages list.
+    const ROLE_DEFAULT_PAGES = {
+        result_verifier: [
+            'dashboard.html',
+            'result-verification.html',
+            'laboratory-history.html',
+            'laboratory-requests.html',
+            'patients.html',
+            'change-password.html'
+        ]
+    };
+
     async function filterSidebarNav() {
         if (!window.MediLinkAuth || !window.MediLinkAPI) return;
 
@@ -25,11 +38,17 @@
         // Laboratory administrators can access every system feature.
         if (user.role === 'lab_admin') return;
 
-        const allowed = Array.isArray(user.allowedPages)
+        const explicitAllowed = Array.isArray(user.allowedPages)
             ? user.allowedPages
                 .filter(name => typeof name === 'string')
                 .map(name => name.trim().toLowerCase())
             : [];
+
+        const roleDefaults = ROLE_DEFAULT_PAGES[user.role] || [];
+
+        const allowed = explicitAllowed.length > 0
+            ? explicitAllowed
+            : roleDefaults;
 
         if (allowed.length === 0) return; // No page restriction.
 

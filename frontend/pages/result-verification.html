@@ -118,8 +118,8 @@
                 <div class="alert alert-info verification-notice">
                     <span>ⓘ</span>
                     <div>
-                        <strong>Result Verification Setup</strong>
-                        <p>Submitted laboratory results will appear here when the Results and Verification backend workflows are implemented.</p>
+                        <strong>Verification and Release</strong>
+                        <p>Submitted results appear here for verification. A verified result must be released separately before the requesting clinician can view it.</p>
                     </div>
                 </div>
 
@@ -299,7 +299,36 @@
                                 <button type="button" class="btn btn-primary" id="releaseResultButton" disabled>Release Result</button>
                             </div>
                         </div>
-                        <p class="verification-form-footnote">Verification and release actions will be enabled after backend authorization and audit trail implementation.</p>
+                        <p class="verification-form-footnote">Verification preserves the approved result values and configuration. Release makes the report available to the requesting clinician. Corrections after release require an amendment workflow.</p>
+                    </article>
+                </section>
+
+                <section class="content-section">
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Verification and Release History</h2>
+                                <p class="card-description">Audit history of verified, released, returned, and amended results.</p>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Request Number</th>
+                                        <th>Laboratory Test</th>
+                                        <th>Entered By</th>
+                                        <th>Verified By</th>
+                                        <th>Released By</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="verificationHistoryBody">
+                                    <tr><td colspan="7">No verification or release history yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </article>
                 </section>
 

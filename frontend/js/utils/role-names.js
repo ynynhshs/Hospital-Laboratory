@@ -11,7 +11,9 @@
         lab_receptionist: 'Laboratory Receptionist',
         lab_technologist: 'Laboratory Technologist',
         result_verifier: 'Result Verifier',
-        requesting_clinician: 'Requesting Clinician'
+        requesting_clinician: 'Requesting Clinician',
+        billing_admin: 'Billing Administrator',
+        billing_staff: 'Billing Staff'
     };
 
     function formatRole(role) {

@@ -29,6 +29,12 @@
     const saveTestButton = document.getElementById('saveTestButton');
     const cancelTestButton = document.getElementById('cancelTestButton');
 
+    const testCategorySelect = document.getElementById('testCategory');
+    const specimenTypeSelect = document.getElementById('specimenType');
+    const testPriceInput = document.getElementById('testPrice');
+    const categoryNameHint = document.getElementById('categoryNameHint');
+    const specimenTypeHint = document.getElementById('specimenTypeHint');
+
     const tableBody = document.getElementById('testCatalogTableBody');
     const recordCount = document.getElementById('catalogRecordCount');
     const catalogNotice = document.getElementById('catalogNotice');
@@ -53,6 +59,8 @@
     let currentTotalPages = 0;
     let searchTimer = null;
     let latestLoadId = 0;
+    let priceMap = new Map();
+    let categoryOptions = [];
 
     function canManageTests() {
         return currentUser?.role === 'lab_admin';
@@ -104,12 +112,158 @@
         return cell;
     }
 
+    // 5b. LABORATORY PRICES
+    async function loadPrices() {
+        try {
+            priceMap = await window.MediLinkLabPrices.loadAllPrices();
+        } catch (error) {
+            console.error('Laboratory price loading failed:', error);
+            priceMap = new Map();
+        }
+    }
+
+    function createPriceCell(testId) {
+        const cell = document.createElement('td');
+        const price = priceMap.get(String(testId));
+
+        if (!price) {
+            cell.textContent = 'Not priced';
+            return cell;
+        }
+
+        const amount = document.createElement('span');
+        amount.className = 'catalog-price';
+        amount.textContent = window.MediLinkLabPrices.formatCentavos(price.priceCentavos);
+
+        const note = document.createElement('small');
+        note.className = 'catalog-price-note';
+        note.textContent = price.isDemonstration ? 'Demo rate' : 'Configured';
+
+        cell.appendChild(amount);
+        cell.appendChild(document.createElement('br'));
+        cell.appendChild(note);
+
+        return cell;
+    }
+
+    async function viewPriceHistory(testId) {
+        try {
+            const response = await window.MediLinkAPI.request(
+                `/lab-prices/${encodeURIComponent(testId)}`,
+                { method: 'GET' }
+            );
+
+            const { test, activePrice, history } = response.data;
+
+            const lines = [
+                `Test: ${test.testCode} - ${test.testName}`,
+                `Active Price: ${activePrice ? window.MediLinkLabPrices.formatCentavos(activePrice.priceCentavos) : 'Not priced'}`,
+                activePrice && activePrice.isDemonstration
+                    ? 'Note: the active price is a demonstration rate, not an official hospital price.'
+                    : '',
+                '',
+                'Price History:',
+                ...history.map((price) =>
+                    `v${price.version} [${price.status.toUpperCase()}] ` +
+                    `${window.MediLinkLabPrices.formatCentavos(price.priceCentavos)} ` +
+                    `(${price.isDemonstration ? 'demo' : 'configured'}) effective ` +
+                    `${new Date(price.effectiveFrom).toLocaleString()}`
+                )
+            ].filter((line) => line !== '');
+
+            window.MediLinkModal.alert(lines.join('\n'), 'Laboratory Price History');
+        } catch (error) {
+            window.MediLinkModal.alert(error.message || 'Unable to load the price history.');
+        }
+    }
+
+    // 5c. CATEGORY-DRIVEN SPECIMEN TYPES
+    async function loadCategoryOptions() {
+        try {
+            const response = await window.MediLinkAPI.request(
+                '/test-catalog/options',
+                { method: 'GET' }
+            );
+
+            categoryOptions = response.data.categories || [];
+        } catch (error) {
+            console.error('Laboratory category options loading failed:', error);
+            categoryOptions = [];
+        }
+
+        updateSpecimenTypeOptions();
+        updateCategoryNameHint();
+    }
+
+    function getSelectedCategoryRules() {
+        if (!testCategorySelect || !testCategorySelect.value) {
+            return null;
+        }
+
+        return categoryOptions.find(
+            (option) => option.category === testCategorySelect.value
+        ) || null;
+    }
+
+    function updateSpecimenTypeOptions() {
+        if (!specimenTypeSelect) return;
+
+        const previousValue = specimenTypeSelect.value;
+        const rules = getSelectedCategoryRules();
+
+        specimenTypeSelect.replaceChildren();
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = rules
+            ? 'Select specimen type'
+            : 'Select a category first';
+        specimenTypeSelect.appendChild(placeholder);
+
+        (rules?.specimenTypes || []).forEach((specimenType) => {
+            const option = document.createElement('option');
+            option.value = specimenType;
+            option.textContent = specimenType;
+            specimenTypeSelect.appendChild(option);
+        });
+
+        if (rules && rules.specimenTypes.includes(previousValue)) {
+            specimenTypeSelect.value = previousValue;
+        }
+
+        if (specimenTypeHint) {
+            specimenTypeHint.textContent = rules
+                ? `Allowed for ${rules.category}: ${rules.specimenTypes.join(', ')}.`
+                : 'Specimen options depend on the selected category.';
+        }
+    }
+
+    function updateCategoryNameHint() {
+        if (!categoryNameHint) return;
+
+        const rules = getSelectedCategoryRules();
+
+        categoryNameHint.textContent = rules && rules.nameKeywords.length
+            ? `Test name must relate to ${rules.category} (e.g. ${rules.nameKeywords.slice(0, 4).join(', ')}).`
+            : 'The test name must relate to the selected category.';
+    }
+
+    function resetRegistrationForm() {
+        if (registrationForm) registrationForm.reset();
+
+        delete registrationForm.dataset.editingId;
+        saveTestButton.textContent = 'Save Laboratory Test';
+
+        updateSpecimenTypeOptions();
+        updateCategoryNameHint();
+    }
+
     function displayTableMessage(message) {
         if (!tableBody) return;
         tableBody.replaceChildren();
         const row = document.createElement('tr');
         const cell = document.createElement('td');
-        cell.colSpan = 8;
+        cell.colSpan = 9;
         const emptyState = document.createElement('div');
         emptyState.className = 'empty-state';
         const heading = document.createElement('h3');
@@ -138,6 +292,7 @@
             row.appendChild(createTableCell(test.specimenType));
             row.appendChild(createTableCell(test.testingMethod));
             row.appendChild(createTableCell(test.turnaroundTime));
+            row.appendChild(createPriceCell(test._id));
 
             const statusCell = document.createElement('td');
             const status = document.createElement('span');
@@ -165,8 +320,15 @@
             editButton.textContent = 'Edit';
             editButton.addEventListener('click', () => openEditTestForm(test));
 
+            const priceButton = document.createElement('button');
+            priceButton.type = 'button';
+            priceButton.className = 'table-action';
+            priceButton.textContent = 'Price History';
+            priceButton.addEventListener('click', () => viewPriceHistory(test._id));
+
             actionGroup.appendChild(viewButton);
             actionGroup.appendChild(editButton);
+            actionGroup.appendChild(priceButton);
             actionCell.appendChild(actionGroup);
             row.appendChild(actionCell);
 
@@ -279,6 +441,7 @@
         try {
             const response = await window.MediLinkAPI.request(`/test-catalog/${encodeURIComponent(testId)}`, { method: 'GET' });
             const test = response.data.test;
+            const price = priceMap.get(String(test._id));
             const details = [
                 `Test Code: ${test.testCode}`,
                 `Test Name: ${test.testName}`,
@@ -286,6 +449,8 @@
                 `Specimen Type: ${test.specimenType}`,
                 `Testing Method: ${test.testingMethod}`,
                 `Turnaround Time: ${test.turnaroundTime}`,
+                `Price: ${price ? window.MediLinkLabPrices.formatCentavos(price.priceCentavos) : 'Not priced'}`,
+                `Price Type: ${price ? (price.isDemonstration ? 'Demonstration rate (not an official hospital price)' : 'Configured rate') : 'N/A'}`,
                 `Status: ${test.status}`,
                 `Date Registered: ${test.createdAt ? new Date(test.createdAt).toLocaleString() : 'Not available'}`
             ];
@@ -310,11 +475,28 @@
 
         // Populate fields
         document.getElementById('testName').value = test.testName || '';
-        document.getElementById('testCategory').value = test.category || '';
-        document.getElementById('specimenType').value = test.specimenType || '';
+
+        if (testCategorySelect) testCategorySelect.value = test.category || '';
+
+        // Specimen choices depend on the category.
+        updateSpecimenTypeOptions();
+        updateCategoryNameHint();
+
+        if (specimenTypeSelect) specimenTypeSelect.value = test.specimenType || '';
+
         document.getElementById('testingMethod').value = test.testingMethod || '';
         document.getElementById('turnaroundTime').value = test.turnaroundTime || '';
+        document.getElementById('unit').value = test.unit || '';
+        document.getElementById('referenceRange').value = test.referenceRange || '';
         document.getElementById('testStatus').value = test.status || 'active';
+
+        const activePrice = priceMap.get(String(test._id));
+
+        if (testPriceInput) {
+            testPriceInput.value = activePrice
+                ? (activePrice.priceCentavos / 100).toFixed(2)
+                : '';
+        }
 
         registrationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -331,6 +513,16 @@
         hideFormMessage();
         const formData = new FormData(registrationForm);
         const testData = Object.fromEntries(formData.entries());
+
+        const priceCentavos = window.MediLinkLabPrices.parsePesosToCentavos(testData.price);
+        delete testData.price;
+
+        if (priceCentavos === null) {
+            showFormMessage('Enter a valid price in pesos.', 'danger');
+            return;
+        }
+
+        testData.priceCentavos = priceCentavos;
 
         saveTestButton.disabled = true;
         saveTestButton.textContent = 'Saving...';
@@ -355,15 +547,14 @@
 
             showFormMessage(response.message || 'Laboratory test saved successfully.', 'success');
 
-            registrationForm.reset();
-            delete registrationForm.dataset.editingId;
-            saveTestButton.textContent = 'Save Laboratory Test';
+            resetRegistrationForm();
 
             testSearch.value = '';
             categoryFilter.value = '';
             statusFilter.value = '';
             currentPage = 1;
 
+            await loadPrices();
             await Promise.all([loadCatalog(1), refreshSummaryCards()]);
 
             // Optionally hide form after save
@@ -387,9 +578,7 @@
             
             // If opening a new form, clear edit state
             if (registrationSection.hidden) {
-                registrationForm.reset();
-                delete registrationForm.dataset.editingId;
-                saveTestButton.textContent = 'Save Laboratory Test';
+                resetRegistrationForm();
             }
 
             registrationSection.hidden = !registrationSection.hidden;
@@ -403,9 +592,7 @@
 
     if (cancelTestButton) {
         cancelTestButton.addEventListener('click', () => {
-            registrationForm.reset();
-            delete registrationForm.dataset.editingId;
-            saveTestButton.textContent = 'Save Laboratory Test';
+            resetRegistrationForm();
             hideFormMessage();
             registrationSection.hidden = true;
         });
@@ -413,6 +600,13 @@
 
     if (registrationForm) {
         registrationForm.addEventListener('submit', registerTest);
+    }
+
+    if (testCategorySelect) {
+        testCategorySelect.addEventListener('change', () => {
+            updateSpecimenTypeOptions();
+            updateCategoryNameHint();
+        });
     }
 
     // 13. SEARCH AND FILTER EVENTS
@@ -454,6 +648,7 @@ catch (error) { console.error('Logout failed:', error); window.MediLinkModal.ale
             currentUser = await window.MediLinkAuth.getCurrentUser();
             displayUserInformation(currentUser);
             configureRegistrationAccess();
+            await Promise.all([loadCategoryOptions(), loadPrices()]);
             await Promise.all([loadCatalog(1), refreshSummaryCards()]);
         } catch (error) {
             console.error('Test Catalog authentication failed:', error);

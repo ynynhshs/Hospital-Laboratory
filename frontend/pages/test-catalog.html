@@ -139,10 +139,14 @@
                                         <option value="Urinalysis">Urinalysis</option>
                                         <option value="Other">Other</option>
                                     </select>
+                                    <small class="form-hint" id="categoryNameHint">The test name must relate to the selected category.</small>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="specimenType">Specimen Type *</label>
-                                    <input type="text" id="specimenType" name="specimenType" class="form-control" maxlength="80" placeholder="e.g. EDTA Whole Blood" required>
+                                    <select id="specimenType" name="specimenType" class="form-control" required>
+                                        <option value="">Select a category first</option>
+                                    </select>
+                                    <small class="form-hint" id="specimenTypeHint">Specimen options depend on the selected category.</small>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="testingMethod">Testing Method *</label>
@@ -163,6 +167,11 @@
                                 <div class="form-group">
                                     <label class="form-label" for="turnaroundTime">Turnaround Time *</label>
                                     <input type="text" id="turnaroundTime" name="turnaroundTime" class="form-control" maxlength="50" placeholder="e.g. Same day" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="testPrice">Price (PHP) *</label>
+                                    <input type="number" id="testPrice" name="price" class="form-control" min="0" step="0.01" placeholder="e.g. 350.00" required>
+                                    <small class="form-hint">Stored as integer centavos. A new value creates a new price version.</small>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="testStatus">Status *</label>
@@ -261,13 +270,14 @@
                                         <th>Specimen Type</th>
                                         <th>Testing Method</th>
                                         <th>Turnaround Time</th>
+                                        <th>Price</th>
                                         <th>Status</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="testCatalogTableBody">
                                     <tr>
-                                        <td colspan="8">
+                                        <td colspan="9">
                                             <div class="empty-state">
                                                 <div class="empty-state-icon">☷</div>
                                                 <h3 class="empty-state-title">No laboratory tests configured</h3>
@@ -291,6 +301,7 @@
     </div>
     <script src="../js/api/api.js"></script>
     <script src="../js/auth/auth.js"></script>
+    <script src="../js/utils/lab-prices.js"></script>
     <script src="../js/pages/test-catalog.js"></script>
 </body>
 </html>
