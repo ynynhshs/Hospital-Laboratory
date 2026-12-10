@@ -97,9 +97,8 @@ function authorizeRoles(...allowedRoles) {
     };
 }
 
-// Middleware for Billing subsystem endpoints. Unlike authorizeRoles,
-// this does not grant implicit access to laboratory administrators:
-// billing access must be granted through a billing role.
+// Middleware for Billing subsystem endpoints. Laboratory administrators
+// can access all system features, including Billing.
 function authorizeBillingRoles(...allowedRoles) {
     return (req, res, next) => {
         if (!req.user) {
@@ -107,6 +106,11 @@ function authorizeBillingRoles(...allowedRoles) {
                 success: false,
                 message: 'Unauthorized.'
             });
+        }
+
+        // Laboratory administrators can access all system features.
+        if (req.user.role === 'lab_admin') {
+            return next();
         }
 
         if (!allowedRoles.includes(req.user.role)) {

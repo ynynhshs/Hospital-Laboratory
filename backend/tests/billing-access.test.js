@@ -138,8 +138,8 @@ test('falls back to session authentication when no service key is sent', () => {
 // 2. BILLING ROLE AUTHORIZATION
 // ==========================================
 
-test('allows billing roles and rejects other roles', () => {
-    for (const role of BILLING_ROLES) {
+test('allows billing roles and the laboratory administrator, rejects other roles', () => {
+    for (const role of [...BILLING_ROLES, 'lab_admin']) {
         const res = createMockResponse();
         let nextCalled = false;
 
@@ -155,7 +155,7 @@ test('allows billing roles and rejects other roles', () => {
         assert.equal(res.statusCode, null);
     }
 
-    for (const role of ['lab_admin', 'lab_technologist', 'requesting_clinician']) {
+    for (const role of ['lab_technologist', 'requesting_clinician']) {
         const res = createMockResponse();
         let nextCalled = false;
 

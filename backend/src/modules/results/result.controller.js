@@ -135,6 +135,7 @@ exports.getAwaitingResults = async (req, res, next) => {
                             specimenType: test.testSnapshot.specimenType || 'N/A',
                             specimenId: specimen ? specimen._id : null,
                             specimenCode: specimen ? specimen.specimenCode : 'N/A',
+                            completedAt: req.completedAt || null,
                             unit: test.testSnapshot.unit || '',
                             referenceRange: test.testSnapshot.referenceRange || '',
                             // Pass correction data if it exists

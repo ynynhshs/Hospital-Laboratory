@@ -13,6 +13,16 @@ exports.createSpecimen = async (req, res, next) => {
             return res.status(404).json({ success: false, message: 'Laboratory request not found.' });
         }
 
+        // One specimen per laboratory request: once a specimen is registered
+        // the request is done at the collection stage.
+        const existingSpecimen = await Specimen.findOne({ requestId });
+        if (existingSpecimen) {
+            return res.status(409).json({
+                success: false,
+                message: 'A specimen is already registered for this laboratory request.'
+            });
+        }
+
         // The specimen type is derived from the request's laboratory tests.
         // Client input is ignored so it can never overwrite the source data.
         const specimenTypes = Array.from(new Set(
